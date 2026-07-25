@@ -166,8 +166,11 @@ img.brand-emblem{
 .sync-badge{
   display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--text-dim);
   padding:4px 10px; border:1px solid var(--border); border-radius:20px; background:var(--surface-2);
+  transition:background .2s, border-color .2s;
 }
 .sync-dot{ width:7px; height:7px; border-radius:50%; background:var(--success); box-shadow:0 0 0 3px var(--success-bg); }
+.sync-dot-offline{ background:var(--warning); box-shadow:0 0 0 3px var(--warning-bg); }
+.sync-badge-offline{ border-color:var(--warning); color:var(--warning); }
 
 /* ================= BUTTONS ================= */
 .btn{

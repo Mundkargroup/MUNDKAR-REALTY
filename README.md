@@ -15,11 +15,15 @@ There is **no demo company, no sample projects, no dummy customers, no fake paym
 | `script.js`  | Entire application logic — module configuration, CRUD engine, dashboard, reports, settings |
 | `icon-logo.png` | Your Mundkar Realty emblem, used as the small sidebar badge |
 | `full-logo.png` | Your full Mundkar Realty logo (with text), shown on the sign-in screen |
+| `manifest.json` | Makes the ERP installable as an app on phones/desktops ("Add to Home Screen") |
+| `sw.js` | Service worker — caches the app so it opens instantly and still works with a weak/no connection |
+| `icon-192.png` | App icon (small size) used when installed on a phone or desktop |
+| `icon-512.png` | App icon (large size) used when installed on a phone or desktop |
 | `README.md`  | This file |
 
 ## 2. How to run
 
-1. Download all six files into the **same folder**.
+1. Download all ten files into the **same folder**.
 2. Double-click `index.html` (or open it in Chrome / Edge / Firefox / Safari).
 3. That's it — the ERP loads immediately. No build step, no npm install, no server.
 
@@ -116,9 +120,27 @@ Your real Mundkar Realty logo is already built into this ERP as two files:
 
 Both are transparent PNGs and are already wired into `index.html`. If either file is ever accidentally deleted or left out when copying the app to a new folder, the app automatically falls back to showing "MR" as plain text instead of breaking.
 
-**Keep `icon-logo.png` and `full-logo.png` in the same folder as `index.html`, `styles.css`, and `script.js`** — all six files travel together.
+**Keep `icon-logo.png` and `full-logo.png` in the same folder as `index.html`, `styles.css`, and `script.js`** — all ten files (see Section 1) travel together.
 
 To replace the logo with a different or updated version later, just overwrite these two PNG files with new images of the same names.
+
+## 7b. Installing as an app (mobile &amp; desktop)
+
+This ERP can be installed like a real app, so it opens with its own icon and no browser address bar:
+
+- **On a phone (Android/Chrome or iOS/Safari):** open the ERP's link, then use the browser menu → **"Add to Home Screen"** (or Chrome may prompt "Install app" automatically). An app icon appears on the home screen, and opening it launches the ERP full-screen.
+- **On a laptop/desktop (Chrome/Edge):** open the link, then click the **install icon (⊕)** in the address bar, or the browser menu → **"Install Mundkar Realty..."**. It then opens in its own app window, pinned to the taskbar/dock like any other app.
+
+This is powered by `manifest.json`, `sw.js`, and the `icon-192.png` / `icon-512.png` files included with the app — keep all of these in the same folder as the rest.
+
+## 7c. Working with a weak or no internet connection
+
+Because business data now lives in Firestore (see Section 6), a connection is normally needed. Two things soften this for staff working on-site with patchy network (e.g. a Site Engineer filing a DPR from a construction site):
+
+- **Firestore offline persistence** is enabled — any screen a person has already opened stays visible even if the connection drops, and any new entry they save while offline is queued locally and **automatically uploaded the moment their connection returns** — no data is lost, and no manual re-submission is needed.
+- **A status badge** in the top bar shows **"Live &amp; Shared"** in green when connected, and switches to **"Offline — will sync later"** in orange the moment the connection drops, so people always know which mode they're in.
+
+Note: the very first sign-in on a device still requires an internet connection (to check the email/password against Firebase). After that first successful login, the app shell itself (screens, forms, styling) is cached by the service worker and loads instantly even offline.
 
 ## 8. Responsive design
 

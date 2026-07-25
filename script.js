@@ -29,6 +29,17 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Lets the app keep working (viewing recently-loaded data, and queuing new
+// entries) even with a weak or missing connection — everything queued while
+// offline syncs automatically the moment the connection comes back.
+db.enablePersistence({ synchronizeTabs: true }).catch((err)=>{
+  if(err.code === "failed-precondition"){
+    console.warn("Offline persistence only works in one browser tab at a time.");
+  } else if(err.code === "unimplemented"){
+    console.warn("This browser doesn't support offline persistence.");
+  }
+});
+
 /* ============================== CONSTANTS ============================== */
 
 const DEFAULT_ROLES = [
@@ -1767,6 +1778,34 @@ function toggleTheme(){
   applyTheme(cur === "dark" ? "light" : "dark");
 }
 
+/* ============================== CONNECTIVITY / OFFLINE SUPPORT ===========
+   Firestore's offline persistence (enabled above) means data already seen
+   stays visible, and anything saved offline queues up locally and syncs the
+   moment the connection returns. This just keeps the person informed of
+   which mode they're currently in via the topbar badge.
+   ========================================================================== */
+
+function updateSyncBadge(){
+  const badge = document.getElementById("syncBadge");
+  if(!badge) return;
+  if(navigator.onLine){
+    badge.innerHTML = '<span class="sync-dot"></span>Live &amp; Shared';
+    badge.classList.remove("sync-badge-offline");
+  } else {
+    badge.innerHTML = '<span class="sync-dot sync-dot-offline"></span>Offline — will sync later';
+    badge.classList.add("sync-badge-offline");
+    toast("You're offline. New entries will save locally and sync once you're back online.");
+  }
+}
+
+function registerServiceWorker(){
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch((err)=>{
+      console.warn("Service worker registration failed", err);
+    });
+  }
+}
+
 /* ============================== INIT ========================================= */
 
 async function showApp(){
@@ -1813,6 +1852,11 @@ function friendlyAuthError(err){
 async function init(){
   const savedTheme = localStorage.getItem("erp_theme") || "light";
   applyTheme(savedTheme);
+
+  registerServiceWorker();
+  updateSyncBadge();
+  window.addEventListener("online", updateSyncBadge);
+  window.addEventListener("offline", updateSyncBadge);
 
   // Show the default role list immediately — this needs no login and no
   // network call, so the dropdown always works even before Firebase responds.
