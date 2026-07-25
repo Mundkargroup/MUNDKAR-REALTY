@@ -1,0 +1,150 @@
+# Mundkar Realty — Real Estate Developer ERP & CRM
+
+A complete ERP & CRM built specifically for **Mundkar Realty**, running in the browser with a **shared cloud backend (Firebase)**. Only accounts you add yourself (in the Firebase console) can sign in, and every record anyone on your team adds is instantly visible to everyone else — no more per-device, per-browser data silos.
+
+There is **no demo company, no sample projects, no dummy customers, no fake payments, and no placeholder chart data anywhere in this build.** Every table starts empty and every number on the Dashboard starts at zero/"No Data" until you enter real records.
+
+---
+
+## 1. Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page shell — login screen + app layout (sidebar, topbar, content area) |
+| `styles.css` | Full design system — premium navy & gold real-estate theme, light/dark mode, responsive layout |
+| `script.js`  | Entire application logic — module configuration, CRUD engine, dashboard, reports, settings |
+| `icon-logo.png` | Your Mundkar Realty emblem, used as the small sidebar badge |
+| `full-logo.png` | Your full Mundkar Realty logo (with text), shown on the sign-in screen |
+| `README.md`  | This file |
+
+## 2. How to run
+
+1. Download all six files into the **same folder**.
+2. Double-click `index.html` (or open it in Chrome / Edge / Firefox / Safari).
+3. That's it — the ERP loads immediately. No build step, no npm install, no server.
+
+> Tip: for the best experience, keep all files together and don't rename them — `index.html` loads `styles.css` and `script.js` by relative path.
+
+## 3. Logging in
+
+This ERP uses **real, secure sign-in via Firebase Authentication**. Nobody can create their own account from the login screen — only people you (the Admin) add manually inside the **Firebase console → Authentication → Users → Add user** can sign in.
+
+The login screen asks for:
+- **Email + Password** — this is checked against Firebase Authentication. Wrong credentials or an unregistered email will show an error and block access.
+- **Full Name** and **Role** — only needed the *first* time a person signs in on any device; after that, their name and role are remembered automatically (stored against their account in the cloud), so they don't need to retype it.
+
+Roles available out of the box:
+1. Chairman / Owner
+2. Director
+3. Project Manager
+4. Sales Manager
+5. Sales Executive
+6. Accountant
+7. Site Engineer
+8. Purchase Manager
+9. HR Manager
+10. Customer
+11. Admin
+
+You can add custom roles any time under **Settings → User Roles**, and control exactly which modules each role can see under **Settings → Permissions**.
+
+## 4. Modules included
+
+1. **Dashboard** — KPI cards (Revenue, Collections, Pending Payments, Inventory Status, Construction Progress, Lead Summary), a live leads-by-status bar chart, an inventory breakdown donut, and recent bookings/receipts — all computed from your own data, all starting empty.
+2. **Lead Management** — New Lead, Follow Up, Lead Source, Site Visit, Lead Status, Lead Conversion
+3. **Customer CRM** — Customer Master, Customer Documents, Communication History, Customer Support
+4. **Projects Management** — Project Master, Tower Master, Wing Master, Floor Master, Unit Master
+5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory, Availability Status, Booking Status
+6. **Booking Management** — Booking Form, Unit Allocation, Booking Approval, Agreement Tracking
+7. **Payment Management** — Payment Schedule, Receipts, Outstanding Amount, Demand Letters, Collection Tracking
+8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger, Profit & Loss, Balance Sheet, GST Reports
+9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Contractor Bills, Work Orders, Progress Tracking
+10. **Procurement & Materials** — Vendor Management, Purchase Orders, Material Inward, Material Consumption, Stock Register
+11. **HR & Payroll** — Employee Master, Attendance, Salary Processing, Leave Management
+12. **Labour Management** — Labour Attendance, Labour Payments, Contractor Labour Tracking
+13. **RERA Management** — Project Registration, RERA Documents, Compliance Tracker
+14. **Document Management** — Upload Documents, Search Documents, Download Documents
+15. **Reports & Analytics** — Sales, Collection, Inventory, Construction and Financial reports — each a live, read-only, CSV-exportable view built from the modules above
+16. **Settings** — Company Settings, Team Members, User Roles, Permissions, Notification Settings (Company Settings, Team Members, User Roles and Permissions are restricted to the **Chairman / Owner** role — everyone else only sees Notification Settings here)
+
+Every module above the Dashboard/Reports/Settings gives you a **form to add records** and a **table to manage them**, with search, edit, delete and CSV export on every table.
+
+## 5. How data connects (relational fields)
+
+Many forms include dropdowns that pull from other modules instead of free text, so your data stays consistent:
+- A **Site Visit** links to a **Lead** and a **Unit**
+- A **Booking** links to a **Customer** and a **Unit**
+- **Payments, Demand Letters and Agreements** link to a **Booking**
+- **Units** link to a **Project / Tower / Floor**
+
+If a dropdown shows *"No records found"*, it just means you haven't added any records in that related module yet — add the parent record first (e.g. add a Project before adding a Tower).
+
+## 6. Where your data lives
+
+All records are stored in **Cloud Firestore** (Google's cloud database), inside your own Firebase project — not on any device's local storage. That means:
+- Any record anyone on your team adds, edits, or deletes syncs **live** to everyone else's screen within a second or two.
+- Data survives clearing your browser, switching devices, or reinstalling — it lives in the cloud, not the browser.
+- Security is enforced by **Firestore Security Rules** (`allow read, write: if request.auth != null;`), meaning only people who successfully signed in through Firebase Authentication can read or write any data. Nobody outside your team can access it, even if they find the web link.
+- Because everything goes over the network, an internet connection is required to use the ERP (unlike a purely offline local-storage build).
+- File attachments in Document Management are capped at roughly **650 KB per file**, to comfortably fit Firestore's 1 MB per-document limit. Larger files can still be logged by name (without the attachment) as a paper-trail entry. For frequent large-file storage (drawings, RERA PDFs, etc.), consider adding **Firebase Storage** as a next step — a developer can wire this in alongside the current Firestore setup.
+- **Regular exports are still recommended** — every table has an "Export CSV" button for offline backups.
+
+### Firebase project setup (already done for this workspace)
+This build is already wired to a specific Firebase project (`mundkar-group`) using its config keys inside `script.js`. To add a new team member:
+1. Go to the **Firebase console → Authentication → Users → Add user**
+2. Enter their email and set a password
+3. Share that email/password with them — they can now sign in and will be asked for their name and role on first login
+
+To remove someone's access, delete or disable their user in the same **Authentication → Users** screen — this takes effect immediately.
+
+Sidebar visibility per role is still controlled from inside the ERP itself, under **Settings → Permissions** — this decides what a signed-in person *sees*, while Firebase Authentication decides *who can sign in at all*.
+
+### Note on Roles vs. Firebase Authentication
+Firebase Authentication only manages **email + password** — it has no concept of "Role" (Site Engineer, Accountant, etc.). The Role is chosen by each person on their **first login** inside the ERP itself, and is then remembered permanently against their account.
+
+If someone selects the wrong role by mistake on their first login, the **Chairman / Owner** can correct it any time under **Settings → Team Members** — a list of everyone who has ever signed in, with an editable Name and Role for each person. Only the Chairman / Owner sees this page; everyone else only sees Notification Settings under Settings.
+
+## 7. Dark / Light mode
+
+Use the 🌙 / ☀️ icon in the top bar to switch themes. Your preference is remembered on this device.
+
+## 7a. Company logo
+
+Your real Mundkar Realty logo is already built into this ERP as two files:
+- `icon-logo.png` — just the gold-and-blue "M" emblem, used as the small badge in the sidebar
+- `full-logo.png` — the complete logo with "MUNDKAR REALTY" text, shown prominently on the sign-in screen
+
+Both are transparent PNGs and are already wired into `index.html`. If either file is ever accidentally deleted or left out when copying the app to a new folder, the app automatically falls back to showing "MR" as plain text instead of breaking.
+
+**Keep `icon-logo.png` and `full-logo.png` in the same folder as `index.html`, `styles.css`, and `script.js`** — all six files travel together.
+
+To replace the logo with a different or updated version later, just overwrite these two PNG files with new images of the same names.
+
+## 8. Responsive design
+
+- **Desktop**: full sidebar + content layout
+- **Tablet**: sidebar collapses behind a menu button, content reflows to fewer columns
+- **Mobile**: off-canvas sidebar drawer, single-column forms and KPI grid, sticky top bar
+
+## 9. Customizing further
+
+- **Company Settings** — set your registered address, phone, email, GSTIN and default RERA number; these are meant to appear on generated documents/reports.
+- **User Roles** — add roles beyond the default 11 (e.g. "Legal Advisor").
+- **Permissions** — a checkbox matrix controlling exactly which modules each role can access from the sidebar. Dashboard and Settings are always visible to everyone.
+- **Notification Settings** — toggles for email/SMS/payment reminder/lead alert preferences (informational in this local build; wire these to a real email/SMS provider if you extend it with a backend).
+
+## 10. Extending this ERP
+
+The whole app is driven by a single configuration array called `NAV` near the top of `script.js`. Each module/section is just a list of fields (name, label, type, and whether it's required or a dropdown referencing another module). Every section's records live in their own Firestore collection (named after the module+section, e.g. `leads__newlead`), synced live via `onSnapshot` into an in-memory cache that the rendering code reads from `getData(key)`. To add a new field to any form:
+
+```js
+f("newFieldName", "New Field Label", "text"),
+```
+
+Supported field types: `text`, `tel`, `email`, `number`, `date`, `textarea`, `select` (with a static `options` array), `select-ref` (a dropdown populated from another module's records via `ref` + `refLabel`), and `file` (small attachments, stored as base64).
+
+Because the form, the table, search, CSV export and the record editor are all generated automatically from this configuration, adding a field or an entirely new section only requires editing the `NAV` array — no other code changes needed.
+
+---
+
+Built for **Mundkar Realty** — ready for real bookings, real customers, and real business data from day one.

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mundkar Realty | Real Estate ERP &amp; CRM</title>
+<meta name="description" content="Real Estate Developer ERP & CRM for Mundkar Realty" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<!-- Firebase (shared cloud data + login security) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1200 400" preserveAspectRatio="none" class="skyline-svg">
+      <rect x="40" y="220" width="70" height="180" />
+      <rect x="120" y="160" width="50" height="240" />
+      <rect x="180" y="260" width="90" height="140" />
+      <rect x="280" y="120" width="60" height="280" />
+      <rect x="350" y="200" width="80" height="200" />
+      <rect x="440" y="90" width="55" height="310" />
+      <rect x="505" y="240" width="100" height="160" />
+      <rect x="615" y="170" width="65" height="230" />
+      <rect x="690" y="230" width="85" height="170" />
+      <rect x="785" y="110" width="60" height="290" />
+      <rect x="855" y="250" width="95" height="150" />
+      <rect x="960" y="180" width="70" height="220" />
+      <rect x="1040" y="230" width="60" height="170" />
+      <rect x="1110" y="150" width="55" height="250" />
+    </svg>
+  </div>
+  <div class="login-card">
+    <div class="login-logo-wrap">
+      <img src="full-logo.png" alt="Mundkar Realty" class="login-logo-full"
+        onerror="this.outerHTML='&lt;div class=&quot;brand-name&quot; style=&quot;font-size:28px;text-align:center;margin-bottom:8px;&quot;&gt;Mundkar Realty&lt;/div&gt;'" />
+      <div class="brand-tag">Developer ERP &amp; CRM Suite</div>
+    </div>
+    <h1>Sign in to your workspace</h1>
+    <p class="login-sub">Enter your registered email and password. Only accounts added by your Admin can sign in — data is shared and synced live for your whole team.</p>
+    <form id="loginForm" class="login-form" autocomplete="off">
+      <label>Email
+        <input type="email" id="loginEmail" placeholder="you@mundkarventure.com" required />
+      </label>
+      <label>Password
+        <input type="password" id="loginPass" placeholder="Enter your password" required />
+      </label>
+      <label>Full Name <span class="opt">(only needed on first login)</span>
+        <input type="text" id="loginName" placeholder="e.g. Rohan Mundkar" />
+      </label>
+      <label>Role <span class="opt">(only needed on first login)</span>
+        <select id="loginRole"></select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In</button>
+    </form>
+    <div id="loginError" class="login-error hidden"></div>
+    <div class="login-foot">Building the future, unit by unit. — Mundkar Realty</div>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="appShell" class="app-shell hidden">
+
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <img src="icon-logo.png" alt="Mundkar Realty" class="brand-emblem small" id="brandEmblemSidebar"
+        onerror="this.outerHTML='&lt;div class=&quot;brand-emblem small&quot;&gt;MR&lt;/div&gt;'" />
+      <div class="sidebar-brand-text">
+        <div class="sb-name">Mundkar Realty</div>
+        <div class="sb-sub">Real Estate ERP</div>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" id="navSearch" placeholder="Search modules..." />
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"><!-- injected by script.js --></nav>
+    <div class="sidebar-foot">
+      <div class="version-tag">ERP v1.0 · Local Data</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title">
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSubtitle">Overview of your business, live from your workspace data</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="sync-badge" id="syncBadge"><span class="sync-dot"></span>Live &amp; Shared</span>
+        <button class="icon-btn" id="themeToggle" title="Toggle dark / light mode">🌙</button>
+        <div class="user-chip" id="userChip">
+          <div class="user-avatar" id="userAvatar">MV</div>
+          <div class="user-meta">
+            <div class="user-name" id="userNameDisplay">—</div>
+            <div class="user-role" id="userRoleDisplay">—</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <main class="content" id="mainContent">
+      <!-- rendered dynamically -->
+    </main>
+  </div>
+</div>
+
+<div id="toastHost" class="toast-host"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
