@@ -54,13 +54,13 @@ You can add custom roles any time under **Settings → User Roles**, and control
 
 ## 4. Modules included
 
-1. **Dashboard** — KPI cards (Revenue, Collections, Pending Payments, Inventory Status, Construction Progress, Lead Summary), a live leads-by-status bar chart, an inventory breakdown donut, and recent bookings/receipts — all computed from your own data, all starting empty.
+1. **Dashboard** — KPI cards (Revenue, Collections, Pending Payments, Inventory Status, Construction Progress, Lead Summary), a live leads-by-status bar chart, an inventory breakdown donut, a **Firm/Project-wise inventory chart** (how many units are available vs. sold per firm), and recent bookings/receipts — all computed from your own data, all starting empty.
 2. **Lead Management** — New Lead, Follow Up, Lead Source, Site Visit, Lead Status, Lead Conversion
 3. **Customer CRM** — Customer Master, Customer Documents, Communication History, Customer Support
-4. **Projects Management** — Project Master, Tower Master, Wing Master, Floor Master, Unit Master
+4. **Projects Management** — Firm Master, Project Master, Wing Master, Floor Master, Unit Master (Unit Master now captures **Total Consideration (₹)** instead of a per-sq.ft rate)
 5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory, Availability Status, Booking Status
-6. **Booking Management** — Booking Form, Unit Allocation, Booking Approval, Agreement Tracking
-7. **Payment Management** — Payment Schedule, Receipts, Outstanding Amount, Demand Letters, Collection Tracking
+6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
+7. **Payment Management** — Payment Schedule, Receipts (📄 downloadable PDF receipts), **Outstanding Amount (fully auto-calculated — no manual entry)**, Demand Letters, Collection Tracking
 8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger, Profit & Loss, Balance Sheet, GST Reports
 9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Contractor Bills, Work Orders, Progress Tracking
 10. **Procurement & Materials** — Vendor Management, Purchase Orders, Material Inward, Material Consumption, Stock Register
@@ -68,10 +68,24 @@ You can add custom roles any time under **Settings → User Roles**, and control
 12. **Labour Management** — Labour Attendance, Labour Payments, Contractor Labour Tracking
 13. **RERA Management** — Project Registration, RERA Documents, Compliance Tracker
 14. **Document Management** — Upload Documents, Search Documents, Download Documents
-15. **Reports & Analytics** — Sales, Collection, Inventory, Construction and Financial reports — each a live, read-only, CSV-exportable view built from the modules above
-16. **Settings** — Company Settings, Team Members, User Roles, Permissions, Notification Settings (Company Settings, Team Members, User Roles and Permissions are restricted to the **Chairman / Owner** role — everyone else only sees Notification Settings here)
+15. **Budget & Cost Estimate** — Project Budget Estimate, Actual Cost Tracking (with real construction cost categories — Land, Legal/Stamp Duty, Cement, Steel/TMT, Bricks, Sand, Labour Wages, Marketing, Utilities, etc.), Sales Target / Estimate, plus three **auto-calculated** views: Sales Budget vs Actual, Budget vs Actual Summary, and a **Project Dashboard** (Total Sales, Total Collected, Total Expenses, Gross Profit, Net Cash Profit — per firm, modeled directly on the dashboard structure supplied)
+16. **Reports & Analytics** — Sales, Collection, Inventory, Construction and Financial reports — each a live, read-only, CSV-exportable view built from the modules above
+17. **Settings** — Company Settings, Team Members, User Roles, Permissions, Notification Settings (Company Settings, Team Members, User Roles and Permissions are restricted to the **Chairman / Owner** role — everyone else only sees Notification Settings here)
 
-Every module above the Dashboard/Reports/Settings gives you a **form to add records** and a **table to manage them**, with search, edit, delete and CSV export on every table.
+Every data-entry module above gives you a **form to add records** and a **table to manage them**, with search, edit, delete and CSV export on every table. A few sections (Outstanding Amount, Sales Budget vs Actual, Budget vs Actual Summary) are **read-only and auto-calculated** — there's nothing to type in, the numbers work themselves out live from your other records.
+
+### PDF documents
+
+Three places generate a ready-to-print, logo-branded PDF via a **📄 PDF** button next to each record:
+- **Booking Form** (Booking Management) — customer, unit, amount, payment plan, with a signature line for the customer and an authorized signatory line for Mundkar Realty.
+- **Allotment Letter** (Booking Management) — a formal letter confirming the unit allotment, with optional custom terms, ready for the client to sign and return.
+- **Payment Receipts** (Payment Management) — a formatted receipt showing the amount received, mode, and reference, with a signature line.
+
+These are generated entirely in your browser (via the jsPDF library) and download straight to your device — no data is sent anywhere else to create them.
+
+### Firm → Project → Wing → Floor → Unit hierarchy
+
+Projects Management now models a two-level organisation: a **Firm** (e.g. a company or entity under the Mundkar Realty group) can run multiple **Projects** (previously called "Tower"), each with Wings, Floors, and Units underneath. Every "Firm" dropdown across the app (Leads, Customers, Bookings, Payments, Construction, Procurement, RERA, Budget, etc.) refers to the Firm Master; every "Project" dropdown refers to what's set up under Project Master.
 
 ## 5. How data connects (relational fields)
 

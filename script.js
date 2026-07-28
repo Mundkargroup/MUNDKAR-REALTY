@@ -92,7 +92,7 @@ const NAV = [
     { id:"sitevisit", label:"Site Visit", fields:[
       f("leadRef","Lead","select-ref",{ref:"leads__newlead", refLabel:["leadName","phone"], required:true}),
       f("visitDate","Visit Date","date",{required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"]}),
       f("accompaniedBy","Accompanied By","text"),
       f("feedback","Feedback","textarea"),
@@ -107,7 +107,7 @@ const NAV = [
     { id:"conversion", label:"Lead Conversion", fields:[
       f("leadRef","Lead","select-ref",{ref:"leads__newlead", refLabel:["leadName","phone"], required:true}),
       f("customerName","Customer Name","text",{required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"]}),
       f("conversionDate","Conversion Date","date"),
       f("bookingAmount","Booking Amount (₹)","number"),
@@ -122,7 +122,7 @@ const NAV = [
       f("address","Address","textarea"),
       f("panNo","PAN Number","text"),
       f("aadharNo","Aadhar Number","text"),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"]}),
       f("kycStatus","KYC Status","select",{options:["Pending","Submitted","Verified","Rejected"]}),
     ]},
@@ -155,49 +155,49 @@ const NAV = [
   ]},
 
   { id:"projects", label:"Projects Management", icon:"◈", kind:"group", sections:[
-    { id:"master", label:"Project Master", fields:[
-      f("projectName","Project Name","text",{required:true}),
+    { id:"master", label:"Firm Master", fields:[
+      f("projectName","Firm Name","text",{required:true}),
       f("location","Location","text"),
-      f("projectType","Project Type","select",{options:["Residential","Commercial","Mixed Use","Township"]}),
+      f("projectType","Firm Type","select",{options:["Residential","Commercial","Mixed Use","Township"]}),
       f("totalArea","Total Area (sq.ft)","number"),
       f("startDate","Start Date","date"),
       f("endDate","Expected Completion","date"),
       f("reraNo","RERA Registration No.","text"),
       f("status","Status","select",{options:["Planning","Under Construction","Completed","On Hold"]}),
     ]},
-    { id:"tower", label:"Tower Master", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
-      f("towerName","Tower Name","text",{required:true}),
+    { id:"tower", label:"Project Master", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerName","Project Name","text",{required:true}),
       f("totalFloors","Total Floors","number"),
       f("status","Status","select",{options:["Planning","Under Construction","Completed"]}),
     ]},
     { id:"wing", label:"Wing Master", fields:[
-      f("towerRef","Tower","select-ref",{ref:"projects__tower", refLabel:["towerName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], required:true}),
       f("wingName","Wing Name","text",{required:true}),
       f("unitsPerFloor","Units per Floor","number"),
     ]},
     { id:"floor", label:"Floor Master", fields:[
-      f("towerRef","Tower","select-ref",{ref:"projects__tower", refLabel:["towerName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"]}),
       f("wingRef","Wing","select-ref",{ref:"projects__wing", refLabel:["wingName"]}),
       f("floorNumber","Floor Number","text",{required:true}),
       f("floorType","Floor Type","select",{options:["Podium","Typical","Terrace","Stilt","Basement"]}),
     ]},
     { id:"unit", label:"Unit Master", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("towerRef","Tower","select-ref",{ref:"projects__tower", refLabel:["towerName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"]}),
       f("floorRef","Floor","select-ref",{ref:"projects__floor", refLabel:["floorNumber"]}),
       f("unitNo","Unit No.","text",{required:true}),
       f("unitType","Unit Type","select",{options:UNIT_TYPES}),
       f("carpetArea","Carpet Area (sq.ft)","number"),
       f("builtUpArea","Built-up Area (sq.ft)","number"),
-      f("rate","Rate per sq.ft (₹)","number"),
+      f("totalConsideration","Total Consideration (₹)","number"),
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
     ]},
   ]},
 
   { id:"inventory", label:"Inventory Management", icon:"◈", kind:"group", sections:[
     { id:"flat", label:"Flat Inventory", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitNo","Flat No.","text",{required:true}),
       f("flatType","Flat Type","select",{options:UNIT_TYPES}),
       f("area","Area (sq.ft)","number"),
@@ -205,14 +205,14 @@ const NAV = [
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
     ]},
     { id:"shop", label:"Shop Inventory", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("shopNo","Shop No.","text",{required:true}),
       f("area","Area (sq.ft)","number"),
       f("rate","Rate (₹/sq.ft)","number"),
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
     ]},
     { id:"parking", label:"Parking Inventory", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("parkingNo","Parking No.","text",{required:true}),
       f("parkingType","Type","select",{options:["Two Wheeler","Four Wheeler","Covered","Open"]}),
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
@@ -232,14 +232,22 @@ const NAV = [
   ]},
 
   { id:"booking", label:"Booking Management", icon:"◈", kind:"group", sections:[
-    { id:"form", label:"Booking Form", fields:[
+    { id:"form", label:"Booking Form", pdfKind:"booking", fields:[
       f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true}),
       f("bookingDate","Booking Date","date",{required:true}),
       f("bookingAmount","Booking Amount (₹)","number"),
       f("salesExecutive","Sales Executive","text"),
       f("paymentPlan","Payment Plan","select",{options:["Down Payment","Construction Linked","Time Linked","Subvention"]}),
+    ]},
+    { id:"allotment", label:"Allotment Letter", pdfKind:"allotment", fields:[
+      f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true}),
+      f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true}),
+      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true}),
+      f("letterDate","Letter Date","date",{required:true}),
+      f("allotmentAmount","Allotment / Consideration Amount (₹)","number"),
+      f("terms","Terms & Conditions (optional)","textarea"),
     ]},
     { id:"allocation", label:"Unit Allocation", fields:[
       f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true}),
@@ -272,7 +280,7 @@ const NAV = [
       f("amount","Amount (₹)","number"),
       f("status","Status","select",{options:["Pending","Due","Paid","Overdue"]}),
     ]},
-    { id:"receipts", label:"Receipts", fields:[
+    { id:"receipts", label:"Receipts", pdfKind:"receipt", fields:[
       f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true}),
       f("receiptNo","Receipt No.","text",{required:true}),
       f("date","Date","date",{required:true}),
@@ -280,13 +288,7 @@ const NAV = [
       f("mode","Mode of Payment","select",{options:PAYMENT_MODE}),
       f("receivedBy","Received By","text"),
     ]},
-    { id:"outstanding", label:"Outstanding Amount", fields:[
-      f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true}),
-      f("totalDue","Total Due (₹)","number"),
-      f("totalPaid","Total Paid (₹)","number"),
-      f("outstandingAmount","Outstanding (₹)","number"),
-      f("dueDate","Next Due Date","date"),
-    ]},
+    { id:"outstanding", label:"Outstanding Amount", kind:"computed", computedType:"outstanding" },
     { id:"demand", label:"Demand Letters", fields:[
       f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true}),
       f("letterNo","Demand Letter No.","text",{required:true}),
@@ -297,7 +299,7 @@ const NAV = [
     ]},
     { id:"collection", label:"Collection Tracking", fields:[
       f("date","Date","date",{required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("collectedAmount","Collected Amount (₹)","number",{required:true}),
       f("mode","Mode","select",{options:PAYMENT_MODE}),
       f("collectedBy","Collected By","text"),
@@ -364,7 +366,7 @@ const NAV = [
 
   { id:"construction", label:"Construction Management", icon:"◈", kind:"group", sections:[
     { id:"dpr", label:"DPR (Daily Progress Report)", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("date","Report Date","date",{required:true}),
       f("workDone","Work Done Today","textarea"),
       f("laborCount","Labour Count","number"),
@@ -373,7 +375,7 @@ const NAV = [
       f("remarks","Remarks","textarea"),
     ]},
     { id:"siteupdates", label:"Site Updates", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("date","Date","date"),
       f("updateType","Update Type","select",{options:["Milestone","Safety","Quality","Delay","General"]}),
       f("description","Description","textarea"),
@@ -381,7 +383,7 @@ const NAV = [
     ]},
     { id:"contractorbills", label:"Contractor Bills", fields:[
       f("contractorName","Contractor Name","text",{required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("billNo","Bill No.","text",{required:true}),
       f("billDate","Bill Date","date"),
       f("amount","Amount (₹)","number"),
@@ -389,7 +391,7 @@ const NAV = [
     ]},
     { id:"workorders", label:"Work Orders", fields:[
       f("workOrderNo","Work Order No.","text",{required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("contractorName","Contractor Name","text"),
       f("scope","Scope of Work","textarea"),
       f("startDate","Start Date","date"),
@@ -397,7 +399,7 @@ const NAV = [
       f("status","Status","select",{options:["Issued","In Progress","Completed","Terminated"]}),
     ]},
     { id:"progress", label:"Progress Tracking", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("milestone","Milestone","text",{required:true}),
       f("plannedDate","Planned Date","date"),
       f("actualDate","Actual Date","date"),
@@ -419,7 +421,7 @@ const NAV = [
     { id:"po", label:"Purchase Orders", fields:[
       f("poNo","PO Number","text",{required:true}),
       f("vendorRef","Vendor","select-ref",{ref:"procurement__vendor", refLabel:["vendorName"]}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("date","PO Date","date"),
       f("items","Items","textarea"),
       f("totalAmount","Total Amount (₹)","number"),
@@ -434,7 +436,7 @@ const NAV = [
       f("receivedBy","Received By","text"),
     ]},
     { id:"consumption", label:"Material Consumption", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("date","Date","date",{required:true}),
       f("materialName","Material Name","text",{required:true}),
       f("quantityUsed","Quantity Used","number"),
@@ -493,7 +495,7 @@ const NAV = [
     { id:"attendance", label:"Labour Attendance", fields:[
       f("labourName","Labour Name","text",{required:true}),
       f("contractorName","Contractor Name","text"),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("date","Date","date",{required:true}),
       f("status","Status","select",{options:["Present","Absent","Half Day"]}),
       f("shift","Shift","select",{options:["Day","Night"]}),
@@ -501,14 +503,14 @@ const NAV = [
     { id:"payments", label:"Labour Payments", fields:[
       f("labourName","Labour Name","text",{required:true}),
       f("contractorName","Contractor Name","text"),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("date","Date","date",{required:true}),
       f("amount","Amount (₹)","number"),
       f("mode","Mode","select",{options:PAYMENT_MODE}),
     ]},
     { id:"contractortracking", label:"Contractor Labour Tracking", fields:[
       f("contractorName","Contractor Name","text",{required:true}),
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("date","Date","date"),
       f("totalLabour","Total Labour Count","number"),
       f("skilled","Skilled","number"),
@@ -518,14 +520,14 @@ const NAV = [
 
   { id:"rera", label:"RERA Management", icon:"◈", kind:"group", sections:[
     { id:"registration", label:"Project Registration", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("reraNo","RERA Registration No.","text",{required:true}),
       f("registrationDate","Registration Date","date"),
       f("validTill","Valid Till","date"),
       f("status","Status","select",{options:["Applied","Registered","Renewed","Expired"]}),
     ]},
     { id:"documents", label:"RERA Documents", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("docType","Document Type","select",{options:["Title Deed","Layout Plan","Building Plan","NOC","Commencement Certificate","Other"]}),
       f("docNo","Document No.","text"),
       f("uploadDate","Upload Date","date"),
@@ -533,7 +535,7 @@ const NAV = [
       f("remarks","Remarks","textarea"),
     ]},
     { id:"compliance", label:"Compliance Tracker", fields:[
-      f("projectRef","Project","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("complianceItem","Compliance Item","text",{required:true}),
       f("dueDate","Due Date","date"),
       f("status","Status","select",{options:["Pending","In Progress","Completed","Overdue"]}),
@@ -553,6 +555,33 @@ const NAV = [
     ]},
     { id:"search", label:"Search Documents", kind:"search" },
     { id:"download", label:"Download Documents", kind:"download" },
+  ]},
+
+  { id:"budget", label:"Budget & Cost Estimate", icon:"◈", kind:"group", sections:[
+    { id:"estimate", label:"Project Budget Estimate", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("costCategory","Cost Category","select",{options:["Land Cost","Development Charge & Other","Legal / Stamp Duty","Construction Cost","Cement","Steel / TMT","Bricks","Sand / Crush Sand","Metal / Aggregate","Plumbing Material","Electrical Material","Labour Wages","Contractor Payment","Site Office Expense","Digital Marketing","MSEB / Water Charges","Lift & Fire Safety","Loans / Investment Interest","Contingency","Other"]}),
+      f("estimatedAmount","Estimated Amount (₹)","number",{required:true}),
+      f("estimateDate","Estimate Date","date"),
+      f("remarks","Remarks","textarea"),
+    ]},
+    { id:"actual", label:"Actual Cost Tracking", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("costCategory","Cost Category","select",{options:["Land Cost","Development Charge & Other","Legal / Stamp Duty","Construction Cost","Cement","Steel / TMT","Bricks","Sand / Crush Sand","Metal / Aggregate","Plumbing Material","Electrical Material","Labour Wages","Contractor Payment","Site Office Expense","Digital Marketing","MSEB / Water Charges","Lift & Fire Safety","Loans / Investment Interest","Contingency","Other"]}),
+      f("actualAmount","Actual Amount (₹)","number",{required:true}),
+      f("date","Date","date"),
+      f("vendor","Vendor / Paid To","text"),
+      f("remarks","Remarks","textarea"),
+    ]},
+    { id:"salestarget", label:"Sales Target / Estimate", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("estimatedSales","Estimated Sales Value (₹)","number",{required:true}),
+      f("targetPeriod","Target Period","text",{placeholder:"e.g. FY 2026-27"}),
+      f("remarks","Remarks","textarea"),
+    ]},
+    { id:"sales", label:"Sales Budget vs Actual", kind:"computed", computedType:"salesBudget" },
+    { id:"projectdashboard", label:"Project Dashboard", kind:"computed", computedType:"projectDashboard" },
+    { id:"summary", label:"Budget vs Actual Summary", kind:"computed", computedType:"budgetSummary" },
   ]},
 
   { id:"reports", label:"Reports & Analytics", icon:"◆", kind:"reports", sections:[
@@ -634,6 +663,16 @@ function handleLiveUpdate(key){
   }
   if(key === "team_members" && currentRoute.moduleId === "settings" && currentRoute.sectionId === "team" && typeof window.__teamMembersRedraw === "function"){
     window.__teamMembersRedraw();
+    return;
+  }
+  const OUTSTANDING_DEPENDENCIES = ["booking__form","payments__receipts","projects__unit"];
+  if(OUTSTANDING_DEPENDENCIES.includes(key) && currentRoute.moduleId === "payments" && currentRoute.sectionId === "outstanding"){
+    renderRoute();
+    return;
+  }
+  const BUDGET_DEPENDENCIES = ["projects__master","projects__unit","budget__estimate","budget__actual","budget__salestarget","booking__form","payments__receipts"];
+  if(BUDGET_DEPENDENCIES.includes(key) && currentRoute.moduleId === "budget" && (currentRoute.sectionId === "sales" || currentRoute.sectionId === "summary" || currentRoute.sectionId === "projectdashboard")){
+    renderRoute();
     return;
   }
   if(key === "documents__upload" && currentRoute.moduleId === "documents"){
@@ -918,6 +957,8 @@ function renderRoute(){
     renderDocView(mod, sec, "search");
   } else if(sec.kind === "download"){
     renderDocView(mod, sec, "download");
+  } else if(sec.kind === "computed"){
+    renderComputedSection(mod, sec);
   } else {
     renderGenericSection(mod, sec);
   }
@@ -1215,6 +1256,7 @@ function renderTable(mod, sec, key, term){
       ${cells}
       <td>${fmtDate(rec.createdAt)}</td>
       <td class="row-actions">
+        ${sec.pdfKind ? `<button class="edit-btn" data-act="pdf" data-id="${rec.id}" style="background:var(--gold-100);color:var(--gold-500);">📄 PDF</button>` : ""}
         <button class="edit-btn" data-act="edit" data-id="${rec.id}">Edit</button>
         <button class="del-btn" data-act="del" data-id="${rec.id}">Delete</button>
       </td>
@@ -1223,6 +1265,10 @@ function renderTable(mod, sec, key, term){
 
   tbody.querySelectorAll("[data-act='edit']").forEach(b=> b.addEventListener("click", ()=> editRecord(mod, sec, key, b.dataset.id)));
   tbody.querySelectorAll("[data-act='del']").forEach(b=> b.addEventListener("click", ()=> deleteRecord(mod, sec, key, b.dataset.id)));
+  tbody.querySelectorAll("[data-act='pdf']").forEach(b=> b.addEventListener("click", ()=>{
+    const rec = getData(key).find(r=>r.id===b.dataset.id);
+    if(rec) generateRecordPDF(sec.pdfKind, rec);
+  }));
 }
 
 function exportSectionCSV(mod, sec, key){
@@ -1319,6 +1365,450 @@ function renderDocView(mod, sec, mode){
   draw("");
 }
 
+/* ============================== COMPUTED SECTIONS ===========================
+   Sections that don't take manual entry — their numbers are worked out live
+   from other modules' data, so they can never go out of sync with reality.
+   ========================================================================== */
+
+function computeOutstandingRows(){
+  const bookings = getData("booking__form");
+  const receipts = getData("payments__receipts");
+  const units = getData("projects__unit");
+
+  return bookings.map(b=>{
+    const unit = units.find(u=>u.id === b.unitRef);
+    const totalDue = (unit && unit.totalConsideration) ? Number(unit.totalConsideration) : (Number(b.bookingAmount)||0);
+    const totalPaid = receipts
+      .filter(r=>r.bookingRef === b.id)
+      .reduce((sum,r)=>sum + (Number(r.amount)||0), 0);
+    const outstanding = totalDue - totalPaid;
+    return {
+      id: b.id,
+      customer: resolveRefLabel(ref("customers__master", ["customerName","phone"]), b.customerRef),
+      unit: resolveRefLabel(ref("projects__unit", ["unitNo","unitType"]), b.unitRef),
+      bookingDate: b.bookingDate,
+      totalDue, totalPaid, outstanding,
+    };
+  });
+}
+
+function computeProjectDashboardRows(){
+  const firms = getData("projects__master");
+  const units = getData("projects__unit");
+  const bookings = getData("booking__form");
+  const receipts = getData("payments__receipts");
+  const actuals = getData("budget__actual");
+
+  return firms.map(firm=>{
+    const firmUnitIds = new Set(units.filter(u=>u.projectRef===firm.id).map(u=>u.id));
+    const firmBookings = bookings.filter(b=>b.projectRef===firm.id || firmUnitIds.has(b.unitRef));
+    const firmBookingIds = new Set(firmBookings.map(b=>b.id));
+
+    const totalSales = firmBookings.reduce((s,b)=>s+(Number(b.bookingAmount)||0),0);
+    const totalCollected = receipts.filter(r=>firmBookingIds.has(r.bookingRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
+    const totalExpenses = actuals.filter(a=>a.projectRef===firm.id).reduce((s,a)=>s+(Number(a.actualAmount)||0),0);
+    const grossProfit = totalSales - totalExpenses;
+    const netCashProfit = totalCollected - totalExpenses;
+
+    return {
+      name: firm.projectName || "(untitled)",
+      totalSales, totalCollected, totalExpenses, grossProfit, netCashProfit,
+    };
+  }).filter(r=>r.totalSales>0 || r.totalCollected>0 || r.totalExpenses>0);
+}
+
+function computeSalesBudgetRows(){
+  const firms = getData("projects__master");
+  const targets = getData("budget__salestarget");
+  const bookings = getData("booking__form");
+
+  return firms.map(firm=>{
+    const estimatedSales = targets
+      .filter(t=>t.projectRef === firm.id)
+      .reduce((s,t)=>s+(Number(t.estimatedSales)||0), 0);
+    const actualSales = bookings
+      .filter(b=>b.projectRef === firm.id)
+      .reduce((s,b)=>s+(Number(b.bookingAmount)||0), 0);
+    return {
+      name: firm.projectName || "(untitled)",
+      estimatedSales, actualSales,
+      variance: actualSales - estimatedSales,
+      pctAchieved: estimatedSales ? Math.round((actualSales/estimatedSales)*100) : null,
+    };
+  }).filter(r=>r.estimatedSales > 0 || r.actualSales > 0);
+}
+
+function computeBudgetSummaryRows(){
+  const firms = getData("projects__master");
+  const estimates = getData("budget__estimate");
+  const actuals = getData("budget__actual");
+  const targets = getData("budget__salestarget");
+  const bookings = getData("booking__form");
+
+  return firms.map(firm=>{
+    const estCost = estimates.filter(e=>e.projectRef===firm.id).reduce((s,e)=>s+(Number(e.estimatedAmount)||0),0);
+    const actCost = actuals.filter(a=>a.projectRef===firm.id).reduce((s,a)=>s+(Number(a.actualAmount)||0),0);
+    const estSales = targets.filter(t=>t.projectRef===firm.id).reduce((s,t)=>s+(Number(t.estimatedSales)||0),0);
+    const actSales = bookings.filter(b=>b.projectRef===firm.id).reduce((s,b)=>s+(Number(b.bookingAmount)||0),0);
+    return {
+      name: firm.projectName || "(untitled)",
+      estCost, actCost, estSales, actSales,
+      estProfit: estSales - estCost,
+      actProfit: actSales - actCost,
+    };
+  }).filter(r=> r.estCost>0 || r.actCost>0 || r.estSales>0 || r.actSales>0);
+}
+
+function renderComputedSection(mod, sec){
+  const main = document.getElementById("mainContent");
+  let html = renderSubtabs(mod, sec.id);
+
+  if(sec.computedType === "projectDashboard"){
+    const rows = computeProjectDashboardRows();
+    html += `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Project Dashboard</h3>
+            <p class="hint">A firm-wise snapshot combining Sales, Collections, and Expenses — Total Sales is the sum of all Booking amounts, Total Collected is the live sum of Receipts, and Total Expenses comes from Actual Cost Tracking. Gross Profit and Net Cash Profit are calculated automatically.</p>
+          </div>
+        </div>
+        ${rows.length ? rows.map(r=>`
+          <div class="section-block">
+            <h4 style="font-size:14px;margin-bottom:10px;">${esc(r.name)}</h4>
+            <div class="kpi-grid" style="margin-bottom:8px;">
+              ${kpiCard("💰","Total Sales (All Time)", fmtMoney(r.totalSales), "Sum of all bookings", "var(--success-bg)","var(--success)")}
+              ${kpiCard("🧾","Total Collected (All Time)", fmtMoney(r.totalCollected), "Sum of all receipts", "var(--info-bg)","var(--info)")}
+              ${kpiCard("🏗️","Total Expenses (All Time)", fmtMoney(r.totalExpenses), "Sum of actual cost entries", "var(--warning-bg)","var(--warning)")}
+              ${kpiCard("📈","Gross Profit", fmtMoney(r.grossProfit), "Total Sales − Total Expenses", r.grossProfit>=0?"var(--success-bg)":"var(--danger-bg)", r.grossProfit>=0?"var(--success)":"var(--danger)")}
+              ${kpiCard("💵","Net Cash Profit", fmtMoney(r.netCashProfit), "Total Collected − Total Expenses", r.netCashProfit>=0?"var(--success-bg)":"var(--danger-bg)", r.netCashProfit>=0?"var(--success)":"var(--danger)")}
+            </div>
+          </div>
+        `).join("<hr style='border:none;border-top:1px solid var(--border);margin:18px 0;'>") : emptyState("📊","No data yet","Add Firms, Units, Bookings, Receipts and Actual Cost entries to see the Project Dashboard here")}
+      </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+    return;
+  }
+
+  if(sec.computedType === "salesBudget"){
+    html += `
+      <div class="card">
+        <div class="card-head"><div>
+          <h3>Sales Budget vs Actual</h3>
+          <p class="hint">Estimated Sales comes from Sales Target / Estimate; Actual Sales is the live total of all Booking Form amounts for that firm.</p>
+        </div></div>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Firm</th><th>Estimated Sales</th><th>Actual Sales</th><th>Variance</th><th>% Achieved</th></tr></thead>
+          <tbody id="salesbudget-tbody"></tbody>
+        </table></div>
+      </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+    const rows = computeSalesBudgetRows();
+    const tbody = document.getElementById("salesbudget-tbody");
+    tbody.innerHTML = rows.length ? rows.map(r=>`
+      <tr>
+        <td>${esc(r.name)}</td>
+        <td>${fmtMoney(r.estimatedSales)}</td>
+        <td>${fmtMoney(r.actualSales)}</td>
+        <td><span class="badge ${r.variance>=0?'badge-success':'badge-danger'}">${fmtMoney(Math.abs(r.variance))} ${r.variance>=0?'above':'below'}</span></td>
+        <td>${r.pctAchieved===null?"—":r.pctAchieved+"%"}</td>
+      </tr>`).join("")
+      : `<tr class="table-empty-row"><td colspan="5">No data yet. Add a Sales Target for a firm, and bookings, to see this comparison.</td></tr>`;
+    return;
+  }
+
+  if(sec.computedType === "budgetSummary"){
+    html += `
+      <div class="card">
+        <div class="card-head"><div>
+          <h3>Budget vs Actual Summary</h3>
+          <p class="hint">A single, firm-wise snapshot combining Cost (Estimate vs Actual) and Sales (Target vs Booked), so overall project profitability is easy to see at a glance.</p>
+        </div></div>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>Firm</th><th>Est. Cost</th><th>Actual Cost</th><th>Est. Sales</th><th>Actual Sales</th><th>Est. Profit</th><th>Actual Profit</th>
+          </tr></thead>
+          <tbody id="budgetsummary-tbody"></tbody>
+        </table></div>
+      </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+    const rows = computeBudgetSummaryRows();
+    const tbody = document.getElementById("budgetsummary-tbody");
+    tbody.innerHTML = rows.length ? rows.map(r=>`
+      <tr>
+        <td>${esc(r.name)}</td>
+        <td>${fmtMoney(r.estCost)}</td>
+        <td>${fmtMoney(r.actCost)}</td>
+        <td>${fmtMoney(r.estSales)}</td>
+        <td>${fmtMoney(r.actSales)}</td>
+        <td><span class="badge ${r.estProfit>=0?'badge-success':'badge-danger'}">${fmtMoney(r.estProfit)}</span></td>
+        <td><span class="badge ${r.actProfit>=0?'badge-success':'badge-danger'}">${fmtMoney(r.actProfit)}</span></td>
+      </tr>`).join("")
+      : `<tr class="table-empty-row"><td colspan="7">No data yet. Add entries under Project Budget Estimate, Actual Cost Tracking, and Sales Target to see this summary.</td></tr>`;
+    return;
+  }
+
+  if(sec.computedType === "outstanding"){
+    html += `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Outstanding Amount</h3>
+            <p class="hint">Automatically calculated for every booking — Total Due comes from the Unit's Total Consideration (or the booking amount if no unit rate is set), and Total Paid is the live sum of all Receipts against that booking. Nothing here needs manual entry.</p>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <input type="text" id="outstanding-search" placeholder="Search by customer or unit..." />
+          <button class="btn btn-outline-gold btn-sm" id="outstanding-export" type="button">Export CSV</button>
+          <span class="table-count" id="outstanding-count"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr>
+              <th>Customer</th><th>Unit</th><th>Booking Date</th>
+              <th>Total Due</th><th>Total Paid</th><th>Outstanding</th><th>Status</th>
+            </tr></thead>
+            <tbody id="outstanding-tbody"></tbody>
+          </table>
+        </div>
+      </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+
+    function draw(term){
+      const rows = computeOutstandingRows().filter(r=>{
+        if(!term) return true;
+        const t = term.toLowerCase();
+        return r.customer.toLowerCase().includes(t) || r.unit.toLowerCase().includes(t);
+      });
+      document.getElementById("outstanding-count").textContent = `${rows.length} booking${rows.length===1?"":"s"}`;
+      const tbody = document.getElementById("outstanding-tbody");
+      if(!rows.length){
+        tbody.innerHTML = `<tr class="table-empty-row"><td colspan="7">No bookings yet. Once bookings and receipts are added, outstanding amounts will calculate automatically here.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r=>{
+        const statusBadge = r.outstanding <= 0
+          ? `<span class="badge badge-success">Cleared</span>`
+          : `<span class="badge badge-warning">Outstanding</span>`;
+        return `<tr>
+          <td>${esc(r.customer)}</td>
+          <td>${esc(r.unit)}</td>
+          <td>${r.bookingDate ? fmtDate(r.bookingDate) : "—"}</td>
+          <td>${fmtMoney(r.totalDue)}</td>
+          <td>${fmtMoney(r.totalPaid)}</td>
+          <td><strong>${fmtMoney(r.outstanding)}</strong></td>
+          <td>${statusBadge}</td>
+        </tr>`;
+      }).join("");
+    }
+    document.getElementById("outstanding-search").addEventListener("input", (e)=>draw(e.target.value));
+    document.getElementById("outstanding-export").addEventListener("click", ()=>{
+      const rows = computeOutstandingRows();
+      if(!rows.length){ toast("No data to export yet","error"); return; }
+      downloadCSV("outstanding_amounts.csv",
+        ["Customer","Unit","Booking Date","Total Due","Total Paid","Outstanding"],
+        rows.map(r=>[r.customer, r.unit, r.bookingDate?fmtDate(r.bookingDate):"", r.totalDue, r.totalPaid, r.outstanding])
+      );
+    });
+    draw("");
+  }
+}
+
+/* ============================== PDF DOCUMENT GENERATION ====================
+   Client-side PDF generation using jsPDF (loaded via CDN in index.html).
+   Produces a printable/downloadable, logo-branded document for Booking
+   Forms, Allotment Letters, and Payment Receipts — each with space at the
+   bottom for a wet-ink or digital signature before handing to the client.
+   ========================================================================== */
+
+let __logoDataURLCache = null;
+async function getLogoDataURL(){
+  if(__logoDataURLCache) return __logoDataURLCache;
+  try{
+    const resp = await fetch("full-logo.png");
+    const blob = await resp.blob();
+    __logoDataURLCache = await new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onload = ()=>resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+    return __logoDataURLCache;
+  } catch(e){
+    return null;
+  }
+}
+
+function ref(key, labels){ return {ref:key, refLabel:labels}; }
+
+function pdfLetterhead(doc, title){
+  doc.setFillColor(15,39,67);
+  doc.rect(0,0,210,30,"F");
+  doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(16);
+  doc.text("MUNDKAR REALTY", 14, 14);
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(9);
+  doc.text("Real Estate Developer ERP & CRM", 14, 20);
+  doc.setDrawColor(201,162,39);
+  doc.setLineWidth(1);
+  doc.line(0,30,210,30);
+  doc.setTextColor(15,39,67);
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(14);
+  doc.text(title, 14, 42);
+  doc.setDrawColor(226,231,238);
+  doc.setLineWidth(0.3);
+  doc.line(14,46,196,46);
+}
+
+function pdfSignatureBlock(doc, y, leftLabel, rightLabel){
+  doc.setDrawColor(150,150,150);
+  doc.setLineWidth(0.2);
+  doc.line(14, y, 80, y);
+  doc.line(130, y, 196, y);
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(9);
+  doc.setTextColor(90,100,115);
+  doc.text(leftLabel, 14, y+5);
+  doc.text(rightLabel, 130, y+5);
+}
+
+function pdfKeyValueRow(doc, x, y, label, value, colWidth){
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(91,106,128);
+  doc.text(label, x, y);
+  doc.setFont("helvetica","normal");
+  doc.setTextColor(20,30,45);
+  doc.text(String(value||"—"), x, y+5.5, {maxWidth: colWidth||85});
+}
+
+async function generateRecordPDF(kind, rec){
+  if(typeof window.jspdf === "undefined"){
+    toast("PDF library did not load — check your internet connection and try again.", "error");
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"mm", format:"a4" });
+  const logo = await getLogoDataURL();
+
+  if(kind === "booking") drawBookingFormPDF(doc, rec, logo);
+  else if(kind === "allotment") drawAllotmentLetterPDF(doc, rec, logo);
+  else if(kind === "receipt") drawReceiptPDF(doc, rec, logo);
+  else { toast("Unknown document type","error"); return; }
+
+  const fname = `${kind}-${(rec.id||"").slice(-6)}.pdf`;
+  doc.save(fname);
+  toast("PDF downloaded");
+}
+
+function placeLogoTopRight(doc, logo){
+  if(!logo) return;
+  try{ doc.addImage(logo, "PNG", 160, 4, 36, 22); } catch(e){ /* ignore bad image */ }
+}
+
+function drawBookingFormPDF(doc, rec, logo){
+  pdfLetterhead(doc, "BOOKING FORM");
+  placeLogoTopRight(doc, logo);
+
+  const customer = resolveRefLabel(ref("customers__master", ["customerName","phone"]), rec.customerRef);
+  const project = resolveRefLabel(ref("projects__master", ["projectName"]), rec.projectRef);
+  const unit = resolveRefLabel(ref("projects__unit", ["unitNo","unitType"]), rec.unitRef);
+
+  let y = 58;
+  pdfKeyValueRow(doc, 14, y, "Customer", customer, 85); pdfKeyValueRow(doc, 110, y, "Firm", project, 85);
+  y += 16;
+  pdfKeyValueRow(doc, 14, y, "Unit", unit, 85); pdfKeyValueRow(doc, 110, y, "Booking Date", fmtDate(rec.bookingDate), 85);
+  y += 16;
+  pdfKeyValueRow(doc, 14, y, "Booking Amount", fmtMoney(rec.bookingAmount), 85); pdfKeyValueRow(doc, 110, y, "Payment Plan", rec.paymentPlan, 85);
+  y += 16;
+  pdfKeyValueRow(doc, 14, y, "Sales Executive", rec.salesExecutive, 85); pdfKeyValueRow(doc, 110, y, "Booking ID", (rec.id||"").slice(-8).toUpperCase(), 85);
+
+  y += 24;
+  doc.setFont("helvetica","italic"); doc.setFontSize(9); doc.setTextColor(120,130,145);
+  doc.text("This booking form confirms the applicant's intent to book the above unit, subject to the terms of", 14, y);
+  doc.text("the Agreement for Sale and applicable RERA regulations.", 14, y+5);
+
+  pdfSignatureBlock(doc, y+34, "Applicant / Customer Signature", "Authorized Signatory — Mundkar Realty");
+}
+
+function drawAllotmentLetterPDF(doc, rec, logo){
+  pdfLetterhead(doc, "ALLOTMENT LETTER");
+  placeLogoTopRight(doc, logo);
+
+  const customer = resolveRefLabel(ref("customers__master", ["customerName","phone"]), rec.customerRef);
+  const unit = resolveRefLabel(ref("projects__unit", ["unitNo","unitType"]), rec.unitRef);
+  const booking = resolveRefLabel(ref("booking__form", ["bookingDate","bookingAmount"]), rec.bookingRef);
+
+  let y = 58;
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(20,30,45);
+  doc.text(`Date: ${fmtDate(rec.letterDate)}`, 14, y);
+  y += 10;
+  doc.text(`To,`, 14, y); y += 6;
+  doc.setFont("helvetica","bold"); doc.text(customer, 14, y); y += 10;
+
+  doc.setFont("helvetica","normal");
+  doc.text("Dear Sir/Madam,", 14, y); y += 8;
+  const introText = `We are pleased to confirm the allotment of Unit ${unit} to you, against Booking Reference "${booking}", `
+    + `as per the details below. This letter serves as formal confirmation of your allotment pending execution of the `
+    + `Agreement for Sale.`;
+  const introLines = doc.splitTextToSize(introText, 182);
+  doc.text(introLines, 14, y);
+  y += introLines.length*5.5 + 8;
+
+  pdfKeyValueRow(doc, 14, y, "Allotted Unit", unit, 85);
+  pdfKeyValueRow(doc, 110, y, "Allotment / Consideration Amount", fmtMoney(rec.allotmentAmount), 85);
+  y += 18;
+
+  if(rec.terms){
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(91,106,128);
+    doc.text("Terms & Conditions", 14, y); y += 6;
+    doc.setFont("helvetica","normal"); doc.setTextColor(20,30,45); doc.setFontSize(9.5);
+    const termLines = doc.splitTextToSize(String(rec.terms), 182);
+    doc.text(termLines, 14, y);
+    y += termLines.length*5 + 8;
+  }
+
+  y += 6;
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(20,30,45);
+  doc.text("Please sign and return a copy of this letter as a token of your acceptance.", 14, y);
+
+  pdfSignatureBlock(doc, y+30, "Customer Acceptance Signature", "Authorized Signatory — Mundkar Realty");
+}
+
+function drawReceiptPDF(doc, rec, logo){
+  pdfLetterhead(doc, "PAYMENT RECEIPT");
+  placeLogoTopRight(doc, logo);
+
+  const booking = resolveRefLabel(ref("booking__form", ["bookingDate","bookingAmount"]), rec.bookingRef);
+
+  let y = 58;
+  pdfKeyValueRow(doc, 14, y, "Receipt No.", rec.receiptNo, 85); pdfKeyValueRow(doc, 110, y, "Date", fmtDate(rec.date), 85);
+  y += 16;
+  pdfKeyValueRow(doc, 14, y, "Booking Reference", booking, 85); pdfKeyValueRow(doc, 110, y, "Mode of Payment", rec.mode, 85);
+  y += 16;
+
+  doc.setFillColor(247,236,201);
+  doc.rect(14, y-6, 182, 16, "F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(15,39,67);
+  doc.text(`Amount Received: ${fmtMoney(rec.amount)}`, 18, y+3);
+  y += 24;
+
+  pdfKeyValueRow(doc, 14, y, "Received By", rec.receivedBy, 85);
+  y += 30;
+
+  doc.setFont("helvetica","italic"); doc.setFontSize(9); doc.setTextColor(120,130,145);
+  doc.text("This is a system-generated receipt acknowledging the payment described above.", 14, y);
+
+  pdfSignatureBlock(doc, y+22, "Customer Signature", "Authorized Signatory — Mundkar Realty");
+}
+
 /* ============================== DASHBOARD =================================== */
 
 function renderDashboard(){
@@ -1328,13 +1818,16 @@ function renderDashboard(){
   const conversions = getData("leads__conversion");
   const bookings = getData("booking__form");
   const receipts = getData("payments__receipts");
-  const outstanding = getData("payments__outstanding");
   const units = getData("projects__unit");
+  const firms = getData("projects__master");
   const progress = getData("construction__progress");
+
+  const outstandingRows = computeOutstandingRows();
+  const overdueRows = outstandingRows.filter(r=>r.outstanding > 0);
+  const totalOutstanding = overdueRows.reduce((s,r)=>s+r.outstanding, 0);
 
   const totalBookingValue = bookings.reduce((s,b)=>s+(Number(b.bookingAmount)||0),0);
   const totalCollections = receipts.reduce((s,r)=>s+(Number(r.amount)||0),0);
-  const totalOutstanding = outstanding.reduce((s,o)=>s+(Number(o.outstandingAmount)||0),0);
 
   const unitStatusCounts = {Available:0, Booked:0, Sold:0, Blocked:0};
   units.forEach(u=>{ if(unitStatusCounts[u.status] !== undefined) unitStatusCounts[u.status]++; });
@@ -1348,11 +1841,19 @@ function renderDashboard(){
   STATUS_LEAD.forEach(s=>leadStatusCounts[s]=0);
   leads.forEach(l=>{ if(leadStatusCounts[l.status]!==undefined) leadStatusCounts[l.status]++; });
 
+  // Per-firm/project inventory breakdown, for the chart further down
+  const inventoryByFirm = firms.map(firm=>{
+    const firmUnits = units.filter(u=>u.projectRef === firm.id);
+    const counts = {Available:0, Booked:0, Sold:0, Blocked:0};
+    firmUnits.forEach(u=>{ if(counts[u.status]!==undefined) counts[u.status]++; });
+    return { name: firm.projectName || "(untitled)", total: firmUnits.length, counts };
+  }).filter(f=>f.total > 0);
+
   const html = `
     <div class="kpi-grid">
       ${kpiCard("💰","Total Revenue (Booked)", fmtMoney(totalBookingValue), bookings.length + " booking" + (bookings.length===1?"":"s") + " recorded", "var(--success-bg)","var(--success)")}
       ${kpiCard("🧾","Total Collections", fmtMoney(totalCollections), receipts.length + " receipt" + (receipts.length===1?"":"s") + " recorded", "var(--info-bg)","var(--info)")}
-      ${kpiCard("⏳","Pending Payments", fmtMoney(totalOutstanding), outstanding.length + " outstanding entr" + (outstanding.length===1?"y":"ies"), "var(--warning-bg)","var(--warning)")}
+      ${kpiCard("⏳","Pending Payments", fmtMoney(totalOutstanding), overdueRows.length + " booking" + (overdueRows.length===1?"":"s") + " with dues", "var(--warning-bg)","var(--warning)")}
       ${kpiCard("🏢","Inventory Status", totalUnits ? (unitStatusCounts.Available + " Available / " + totalUnits + " Total") : "0 Units", totalUnits ? unitStatusCounts.Sold + " sold · " + unitStatusCounts.Booked + " booked" : "Add units under Projects Management", "var(--gold-100)","var(--gold-500)")}
       ${kpiCard("🏗️","Construction Progress", progress.length ? avgProgress+"% Avg" : "No Data", progress.length ? progress.length + " milestone" + (progress.length===1?"":"s") + " tracked" : "Add entries under Construction Management", "var(--info-bg)","var(--info)")}
       ${kpiCard("🎯","Lead Summary", leads.length + " Total Leads", conversions.length + " converted so far", "var(--success-bg)","var(--success)")}
@@ -1367,6 +1868,11 @@ function renderDashboard(){
         <div class="card-head"><div><h3>Inventory Breakdown</h3><p class="hint">Unit status across all projects</p></div></div>
         ${totalUnits ? renderDonutLegend(unitStatusCounts) : emptyState("🏢","No units yet","Add units under Projects Management → Unit Master")}
       </div>
+    </div>
+
+    <div class="card mt-20">
+      <div class="card-head"><div><h3>Inventory by Firm / Project</h3><p class="hint">How many units are available vs. sold, broken down per firm — add Firm details under Projects Management for a name to show here</p></div></div>
+      ${inventoryByFirm.length ? renderInventoryByFirm(inventoryByFirm) : emptyState("🏢","No project-wise inventory yet","Add units under Projects Management → Unit Master, linked to a Firm")}
     </div>
 
     <div class="dash-grid mt-20">
@@ -1416,6 +1922,35 @@ function renderBarChart(counts){
     </div>`;
   }).join("");
   return `<div class="bars-chart">${cols}</div>`;
+}
+
+function renderInventoryByFirm(inventoryByFirm){
+  const colors = {Available:"var(--success)", Booked:"var(--warning)", Sold:"var(--info)", Blocked:"var(--danger)"};
+  const rows = inventoryByFirm.map(f=>{
+    const segments = Object.entries(f.counts).map(([k,v])=>{
+      if(!v) return "";
+      const pct = Math.round((v/f.total)*100);
+      return `<div style="flex:${v}; background:${colors[k]}; height:100%;" title="${esc(k)}: ${v} (${pct}%)"></div>`;
+    }).join("");
+    const legendBits = Object.entries(f.counts).filter(([k,v])=>v>0).map(([k,v])=>
+      `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;">
+        <span style="width:9px;height:9px;border-radius:2px;background:${colors[k]};display:inline-block;"></span>
+        ${esc(k)}: <strong>${v}</strong>
+      </span>`
+    ).join("");
+    return `
+      <div style="margin-bottom:16px;">
+        <div class="flex-between" style="margin-bottom:6px;">
+          <strong style="font-size:13px;">${esc(f.name)}</strong>
+          <span class="muted" style="font-size:12px;">${f.total} unit${f.total===1?"":"s"} total</span>
+        </div>
+        <div style="display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--surface-2); border:1px solid var(--border);">
+          ${segments}
+        </div>
+        <div style="margin-top:6px; font-size:11.5px;">${legendBits}</div>
+      </div>`;
+  }).join("");
+  return rows;
 }
 
 function renderDonutLegend(counts){
