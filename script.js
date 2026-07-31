@@ -48,6 +48,7 @@ const DEFAULT_ROLES = [
 ];
 
 const UNIT_TYPES = ["1 RK","1 BHK","2 BHK","3 BHK","4 BHK","Penthouse","Shop","Office","Parking"];
+const FLAT_TYPES = ["1 RK","1 BHK","2 BHK","3 BHK","4 BHK","Penthouse","Office"];
 const PAYMENT_MODE = ["Cash","Cheque","Bank Transfer","UPI","Card","Online"];
 const STATUS_LEAD = ["New","Contacted","Site Visit Scheduled","Negotiation","Converted","Lost"];
 const QTY_UNITS = ["Bags","Kg","Tons","Nos","Litres","Sq.ft","Cu.ft","Meters"];
@@ -196,42 +197,11 @@ const NAV = [
   ]},
 
   { id:"inventory", label:"Inventory Management", icon:"◈", kind:"group", sections:[
-    { id:"flat", label:"Flat Inventory", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
-      f("unitNo","Flat No.","text",{required:true}),
-      f("flatType","Flat Type","select",{options:UNIT_TYPES}),
-      f("area","Area (sq.ft)","number"),
-      f("rate","Rate (₹/sq.ft)","number"),
-      f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
-    ]},
-    { id:"shop", label:"Shop Inventory", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
-      f("shopNo","Shop No.","text",{required:true}),
-      f("area","Area (sq.ft)","number"),
-      f("rate","Rate (₹/sq.ft)","number"),
-      f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
-    ]},
-    { id:"parking", label:"Parking Inventory", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
-      f("parkingNo","Parking No.","text",{required:true}),
-      f("parkingType","Type","select",{options:["Two Wheeler","Four Wheeler","Covered","Open"]}),
-      f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
-    ]},
-    { id:"availability", label:"Availability Status", fields:[
-      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true}),
-      f("availabilityStatus","Availability Status","select",{options:["Available","Held","Booked","Sold","Blocked"]}),
-      f("lastUpdated","Last Updated","date"),
-      f("remarks","Remarks","textarea"),
-    ]},
-    { id:"bookingstatus", label:"Booking Status", fields:[
-      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true}),
-      f("bookingStatusValue","Booking Status","select",{options:["Not Booked","Provisionally Booked","Booked","Cancelled"]}),
-      f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"]}),
-      f("bookingDate","Booking Date","date"),
-    ]},
+    { id:"flat", label:"Flat Inventory", kind:"computed", computedType:"flatInventory" },
+    { id:"shop", label:"Shop Inventory", kind:"computed", computedType:"shopInventory" },
+    { id:"parking", label:"Parking Inventory", kind:"computed", computedType:"parkingInventory" },
+    { id:"availability", label:"Availability Status", kind:"computed", computedType:"availabilityStatus" },
+    { id:"bookingstatus", label:"Booking Status", kind:"computed", computedType:"unitBookingStatus" },
   ]},
 
   { id:"booking", label:"Booking Management", icon:"◈", kind:"group", sections:[
@@ -660,7 +630,8 @@ function handleLiveUpdate(key){
     const info = keyMap[key];
     if(info){
       const searchInput = document.getElementById(`search-${key}`);
-      renderTable(info.mod, info.sec, key, searchInput ? searchInput.value : "");
+      const statusInput = document.getElementById(`statusfilter-${key}`);
+      renderTable(info.mod, info.sec, key, searchInput ? searchInput.value : "", statusInput ? statusInput.value : "");
     }
     return;
   }
@@ -670,6 +641,12 @@ function handleLiveUpdate(key){
   }
   const OUTSTANDING_DEPENDENCIES = ["booking__form","payments__receipts","projects__unit"];
   if(OUTSTANDING_DEPENDENCIES.includes(key) && currentRoute.moduleId === "payments" && currentRoute.sectionId === "outstanding"){
+    renderRoute();
+    return;
+  }
+  const INVENTORY_COMPUTED_SECTIONS = ["flat","shop","parking","availability","bookingstatus"];
+  const INVENTORY_DEPENDENCIES = ["projects__unit","projects__master","projects__tower","projects__floor","booking__form"];
+  if(INVENTORY_DEPENDENCIES.includes(key) && currentRoute.moduleId === "inventory" && INVENTORY_COMPUTED_SECTIONS.includes(currentRoute.sectionId)){
     renderRoute();
     return;
   }
@@ -1089,9 +1066,14 @@ function bindCascadingSelects(mod, sec, key){
   });
 }
 
+function getStatusField(sec){
+  return sec.fields.find(fl=>fl.name === "status" && fl.type === "select");
+}
+
 function renderGenericSection(mod, sec){
   const key = mod.id + "__" + sec.id;
   const main = document.getElementById("mainContent");
+  const statusField = getStatusField(sec);
 
   let html = renderSubtabs(mod, sec.id);
   html += `
@@ -1113,6 +1095,10 @@ function renderGenericSection(mod, sec){
     <div class="card">
       <div class="table-toolbar">
         <input type="text" id="search-${key}" placeholder="Search ${esc(sec.label.toLowerCase())}..." />
+        ${statusField ? `<select id="statusfilter-${key}" style="border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;">
+          <option value="">All ${esc(statusField.label)}</option>
+          ${statusField.options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}
+        </select>` : ""}
         <button class="btn btn-outline-gold btn-sm" id="export-${key}" type="button">Export CSV</button>
         <span class="table-count" id="count-${key}"></span>
       </div>
@@ -1134,7 +1120,15 @@ function renderGenericSection(mod, sec){
 
   document.getElementById(`save-${key}`).addEventListener("click", ()=> saveRecord(mod, sec, key));
   document.getElementById(`cancel-${key}`).addEventListener("click", ()=> cancelEdit(mod, sec, key));
-  document.getElementById(`search-${key}`).addEventListener("input", (e)=> renderTable(mod, sec, key, e.target.value));
+  const runFilter = ()=>{
+    const term = document.getElementById(`search-${key}`).value;
+    const statusVal = statusField ? document.getElementById(`statusfilter-${key}`).value : "";
+    renderTable(mod, sec, key, term, statusVal);
+  };
+  document.getElementById(`search-${key}`).addEventListener("input", runFilter);
+  if(statusField){
+    document.getElementById(`statusfilter-${key}`).addEventListener("change", runFilter);
+  }
   document.getElementById(`export-${key}`).addEventListener("click", ()=> exportSectionCSV(mod, sec, key));
 
   editState[key] = null;
@@ -1177,7 +1171,9 @@ async function saveRecord(mod, sec, key){
     }
     fileBuffers[key] = {};
     cancelEdit(mod, sec, key, true);
-    renderTable(mod, sec, key, document.getElementById(`search-${key}`) ? document.getElementById(`search-${key}`).value : "");
+    const searchEl = document.getElementById(`search-${key}`);
+    const statusEl = document.getElementById(`statusfilter-${key}`);
+    renderTable(mod, sec, key, searchEl ? searchEl.value : "", statusEl ? statusEl.value : "");
   } catch(err){
     console.error(err);
     toast("Could not save: " + err.message, "error");
@@ -1235,7 +1231,9 @@ async function deleteRecord(mod, sec, key, id){
   try{
     await deleteRecordDoc(key, id);
     toast("Record deleted");
-    renderTable(mod, sec, key, document.getElementById(`search-${key}`) ? document.getElementById(`search-${key}`).value : "");
+    const searchEl = document.getElementById(`search-${key}`);
+    const statusEl = document.getElementById(`statusfilter-${key}`);
+    renderTable(mod, sec, key, searchEl ? searchEl.value : "", statusEl ? statusEl.value : "");
   } catch(err){
     console.error(err);
     toast("Could not delete: " + err.message, "error");
@@ -1253,17 +1251,20 @@ function matchesSearch(rec, sec, term){
   });
 }
 
-function renderTable(mod, sec, key, term){
+function renderTable(mod, sec, key, term, statusFilter){
   const tbody = document.getElementById(`tbody-${key}`);
   const countEl = document.getElementById(`count-${key}`);
   if(!tbody) return;
   const all = getData(key);
-  const filtered = all.filter(r=>matchesSearch(r, sec, term));
+  let filtered = all.filter(r=>matchesSearch(r, sec, term));
+  if(statusFilter){
+    filtered = filtered.filter(r=>r.status === statusFilter);
+  }
   countEl.textContent = `${filtered.length} of ${all.length} record${all.length===1?"":"s"}`;
 
   if(!filtered.length){
     tbody.innerHTML = `<tr class="table-empty-row"><td colspan="${sec.fields.length+2}">
-      ${all.length ? "No records match your search." : "No records yet. Use the form above to add the first entry."}
+      ${all.length ? "No records match your search/filter." : "No records yet. Use the form above to add the first entry."}
     </td></tr>`;
     return;
   }
@@ -1350,8 +1351,19 @@ function closeRecordViewModal(){
 function exportSectionCSV(mod, sec, key){
   const data = getData(key);
   if(!data.length){ toast("No data to export yet", "error"); return; }
+
+  const searchInput = document.getElementById(`search-${key}`);
+  const statusInput = document.getElementById(`statusfilter-${key}`);
+  const term = searchInput ? searchInput.value : "";
+  const statusVal = statusInput ? statusInput.value : "";
+
+  let filtered = data.filter(r=>matchesSearch(r, sec, term));
+  if(statusVal){ filtered = filtered.filter(r=>r.status === statusVal); }
+
+  if(!filtered.length){ toast("No data matches your current search/filter", "error"); return; }
+
   const cols = sec.fields.map(fl=>fl.label);
-  const rows = data.map(rec=> sec.fields.map(fl=>{
+  const rows = filtered.map(rec=> sec.fields.map(fl=>{
     let v = rec[fl.name];
     if(fl.type === "select-ref") v = resolveRefLabel(fl, v);
     if(fl.type === "file") v = v && v.name ? v.name : "";
@@ -1445,6 +1457,108 @@ function renderDocView(mod, sec, mode){
    Sections that don't take manual entry — their numbers are worked out live
    from other modules' data, so they can never go out of sync with reality.
    ========================================================================== */
+
+// Inventory Management no longer takes its own manual data entry — every row
+// here is derived live from Projects Management → Unit Master, so a unit
+// only ever needs to be entered once and automatically shows up as
+// available/booked/sold inventory everywhere it's relevant.
+function computeUnitInventoryRows(typeFilter){
+  const units = getData("projects__unit");
+  return units.filter(u=>typeFilter(u.unitType)).map(u=>({
+    id: u.id,
+    unitNo: u.unitNo,
+    unitType: u.unitType,
+    firm: resolveRefLabel(ref("projects__master", ["projectName"]), u.projectRef),
+    project: resolveRefLabel(ref("projects__tower", ["towerName"]), u.towerRef),
+    floor: resolveRefLabel(ref("projects__floor", ["floorNumber"]), u.floorRef),
+    area: u.builtUpArea || u.carpetArea || "",
+    totalConsideration: u.totalConsideration,
+    status: u.status,
+  }));
+}
+function computeFlatInventoryRows(){ return computeUnitInventoryRows(t=>FLAT_TYPES.includes(t)); }
+function computeShopInventoryRows(){ return computeUnitInventoryRows(t=>t==="Shop"); }
+function computeParkingInventoryRows(){ return computeUnitInventoryRows(t=>t==="Parking"); }
+function computeAvailabilityStatusRows(){ return computeUnitInventoryRows(()=>true); }
+
+function computeUnitBookingStatusRows(){
+  const units = getData("projects__unit");
+  const bookings = getData("booking__form");
+  return units.map(u=>{
+    const booking = bookings.find(b=>b.unitRef===u.id);
+    return {
+      id: u.id,
+      unitNo: u.unitNo,
+      unitType: u.unitType,
+      firm: resolveRefLabel(ref("projects__master", ["projectName"]), u.projectRef),
+      status: u.status,
+      customer: booking ? resolveRefLabel(ref("customers__master", ["customerName","phone"]), booking.customerRef) : "—",
+      bookingDate: booking ? booking.bookingDate : null,
+    };
+  });
+}
+
+// Shared read-only, searchable, CSV-exportable table renderer for every
+// auto-computed Inventory view above. Includes a Status filter so you can
+// export just the Available, Booked, Sold, or Blocked units if you want.
+function renderInventoryComputedView(mod, sec, computeFn, columns, hint, filename){
+  const main = document.getElementById("mainContent");
+  let html = renderSubtabs(mod, sec.id);
+  const statusOptions = ["Available","Booked","Sold","Blocked"];
+  html += `<div class="card">
+    <div class="card-head"><div><h3>${esc(sec.label)}</h3><p class="hint">${esc(hint)}</p></div></div>
+    <div class="table-toolbar">
+      <input type="text" id="inv-search-${sec.id}" placeholder="Search..." />
+      <select id="inv-status-${sec.id}" style="border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;">
+        <option value="">All Status</option>
+        ${statusOptions.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+      </select>
+      <button class="btn btn-outline-gold btn-sm" id="inv-export-${sec.id}" type="button">Export CSV</button>
+      <span class="table-count" id="inv-count-${sec.id}"></span>
+    </div>
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr>${columns.map(c=>`<th>${esc(c.h)}</th>`).join("")}</tr></thead>
+      <tbody id="inv-tbody-${sec.id}"></tbody>
+    </table></div>
+  </div>`;
+  main.innerHTML = html;
+  bindSubtabs(main);
+
+  function getFilteredRows(){
+    let rows = computeFn();
+    const term = document.getElementById(`inv-search-${sec.id}`).value;
+    const statusVal = document.getElementById(`inv-status-${sec.id}`).value;
+    if(statusVal){
+      rows = rows.filter(r=>r.status === statusVal);
+    }
+    if(term){
+      const t = term.toLowerCase();
+      rows = rows.filter(r=>columns.some(c=>String(c.get(r)||"").toLowerCase().includes(t)));
+    }
+    return rows;
+  }
+
+  function draw(){
+    const rows = getFilteredRows();
+    document.getElementById(`inv-count-${sec.id}`).textContent = `${rows.length} unit${rows.length===1?"":"s"}`;
+    const tbody = document.getElementById(`inv-tbody-${sec.id}`);
+    tbody.innerHTML = rows.length ? rows.map(r=>`<tr>${columns.map(c=>{
+      const v = c.get(r);
+      if(c.badge) return `<td><span class="badge ${badgeClass(v)}">${v?esc(v):"—"}</span></td>`;
+      if(c.money) return `<td>${v?fmtMoney(v):"—"}</td>`;
+      if(c.date) return `<td>${v?fmtDate(v):"—"}</td>`;
+      return `<td>${v===undefined||v===null||v===""?"—":esc(v)}</td>`;
+    }).join("")}</tr>`).join("") : `<tr class="table-empty-row"><td colspan="${columns.length}">No units match. Add units under Projects Management → Unit Master — they'll appear here automatically.</td></tr>`;
+  }
+  document.getElementById(`inv-search-${sec.id}`).addEventListener("input", draw);
+  document.getElementById(`inv-status-${sec.id}`).addEventListener("change", draw);
+  document.getElementById(`inv-export-${sec.id}`).addEventListener("click", ()=>{
+    const rows = getFilteredRows();
+    if(!rows.length){ toast("No data to export yet","error"); return; }
+    downloadCSV(filename, columns.map(c=>c.h), rows.map(r=>columns.map(c=>c.get(r))));
+  });
+  draw();
+}
 
 function computeOutstandingRows(){
   const bookings = getData("booking__form");
@@ -1591,6 +1705,45 @@ function computeBudgetSummaryRows(){
 function renderComputedSection(mod, sec){
   const main = document.getElementById("mainContent");
   let html = renderSubtabs(mod, sec.id);
+
+  if(sec.computedType === "flatInventory"){
+    renderInventoryComputedView(mod, sec, computeFlatInventoryRows, [
+      {h:"Unit No.", get:r=>r.unitNo}, {h:"Type", get:r=>r.unitType},
+      {h:"Firm", get:r=>r.firm}, {h:"Project", get:r=>r.project}, {h:"Floor", get:r=>r.floor},
+      {h:"Area (sq.ft)", get:r=>r.area}, {h:"Total Consideration", get:r=>r.totalConsideration, money:true},
+      {h:"Status", get:r=>r.status, badge:true},
+    ], "Automatically synced from Projects Management → Unit Master — residential/office units only. No manual entry needed here.", "flat_inventory.csv");
+    return;
+  }
+  if(sec.computedType === "shopInventory"){
+    renderInventoryComputedView(mod, sec, computeShopInventoryRows, [
+      {h:"Unit No.", get:r=>r.unitNo}, {h:"Firm", get:r=>r.firm}, {h:"Project", get:r=>r.project}, {h:"Floor", get:r=>r.floor},
+      {h:"Area (sq.ft)", get:r=>r.area}, {h:"Total Consideration", get:r=>r.totalConsideration, money:true},
+      {h:"Status", get:r=>r.status, badge:true},
+    ], "Automatically synced from Projects Management → Unit Master — units marked as 'Shop' only. No manual entry needed here.", "shop_inventory.csv");
+    return;
+  }
+  if(sec.computedType === "parkingInventory"){
+    renderInventoryComputedView(mod, sec, computeParkingInventoryRows, [
+      {h:"Unit No.", get:r=>r.unitNo}, {h:"Firm", get:r=>r.firm}, {h:"Project", get:r=>r.project},
+      {h:"Status", get:r=>r.status, badge:true},
+    ], "Automatically synced from Projects Management → Unit Master — units marked as 'Parking' only. No manual entry needed here.", "parking_inventory.csv");
+    return;
+  }
+  if(sec.computedType === "availabilityStatus"){
+    renderInventoryComputedView(mod, sec, computeAvailabilityStatusRows, [
+      {h:"Unit No.", get:r=>r.unitNo}, {h:"Type", get:r=>r.unitType}, {h:"Firm", get:r=>r.firm}, {h:"Project", get:r=>r.project},
+      {h:"Status", get:r=>r.status, badge:true},
+    ], "A live status view of every unit — Available, Booked, Sold or Blocked — pulled directly from Unit Master. Update a unit's status there and it updates here automatically.", "availability_status.csv");
+    return;
+  }
+  if(sec.computedType === "unitBookingStatus"){
+    renderInventoryComputedView(mod, sec, computeUnitBookingStatusRows, [
+      {h:"Unit No.", get:r=>r.unitNo}, {h:"Type", get:r=>r.unitType}, {h:"Firm", get:r=>r.firm},
+      {h:"Status", get:r=>r.status, badge:true}, {h:"Customer", get:r=>r.customer}, {h:"Booking Date", get:r=>r.bookingDate, date:true},
+    ], "Shows which customer (if any) has booked each unit, pulled live from Booking Management. No manual entry needed here.", "unit_booking_status.csv");
+    return;
+  }
 
   if(sec.computedType === "projectDashboard"){
     const rows = computeProjectDashboardRows();

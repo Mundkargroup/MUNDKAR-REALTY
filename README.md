@@ -58,7 +58,7 @@ You can add custom roles any time under **Settings → User Roles**, and control
 2. **Lead Management** — New Lead, Follow Up, Lead Source, Site Visit, Lead Status, Lead Conversion
 3. **Customer CRM** — Customer Master, Customer Documents, Communication History, Customer Support
 4. **Projects Management** — Firm Master, Project Master, Wing Master, Floor Master, Unit Master (Unit Master now captures **Total Consideration (₹)** instead of a per-sq.ft rate)
-5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory (each now with a Firm + cascading Project dropdown), Availability Status, Booking Status
+5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory, Availability Status, and Booking Status — all five are now **read-only, auto-synced views** pulled live from Projects Management → Unit Master. There's nothing to type here; add or update a unit once in Unit Master and it appears in the right inventory view automatically.
 6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
 7. **Payment Management** — Payment Schedule, Receipts (📄 downloadable PDF receipts), **Outstanding Amount (fully auto-calculated — no manual entry)**, Demand Letters, Collection Tracking
 8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger, Profit & Loss, Balance Sheet, GST Reports
@@ -109,6 +109,10 @@ Only the **Chairman / Owner** and **Director** roles can edit or delete any reco
 
 Every table row has a **👁 View** button (alongside Export CSV at the top of the table) that opens a clean, read-only popup showing every field of that record in full — useful for anyone without Edit/Delete rights, and for seeing long notes or remarks that get shortened in the table itself.
 
+### Filtering by Status before exporting
+
+Any table with a Status field (Leads, Bookings, Payments, Inventory views, etc.) now shows a **Status dropdown** next to the search box — pick "Sold", "Available", "Blocked", or any other status, and both the on-screen table and the **Export CSV** button only show/export matching records. Combine it with the search box for very specific exports (e.g. only "Sold" units in a particular tower). Leave it on "All Status" to see/export everything as before.
+
 ### Dashboard department summaries
 
 Alongside the KPI cards, the Dashboard now shows separate, firm-wise summary tables for each department, so you can see everything at a glance without opening each module:
@@ -133,7 +137,6 @@ If a dropdown shows *"No records found"*, it just means you haven't added any re
 Several dropdowns now automatically filter based on a sibling field in the same form, so you're never shown irrelevant options:
 - **Unit Master** — pick a **Firm** first, and the **Project** dropdown only shows Projects belonging to that Firm; pick a Project, and the **Floor** dropdown only shows Floors belonging to that Project.
 - **Floor Master** — pick a **Project**, and the **Wing** dropdown only shows Wings belonging to that Project.
-- **Inventory (Flat/Shop/Parking)** — pick a **Firm**, and the **Project** dropdown filters to that Firm's Projects.
 - **Customer Master, Booking Form, Site Visit, Lead Conversion** — pick a **Firm**, and the **Unit** dropdown only shows units belonging to that Firm.
 
 Until the parent field is chosen, the dependent dropdown shows "— Select [parent] first —" instead of an empty or overwhelming list. This means, for example, if Project A has floors 1–12 and Project B has floors 1–7, selecting Project B's floor dropdown will only ever show 1–7 — never a combined, repeating list from every project at once.
