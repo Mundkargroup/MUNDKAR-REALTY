@@ -93,7 +93,7 @@ const NAV = [
       f("leadRef","Lead","select-ref",{ref:"leads__newlead", refLabel:["leadName","phone"], required:true}),
       f("visitDate","Visit Date","date",{required:true}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"]}),
+      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("accompaniedBy","Accompanied By","text"),
       f("feedback","Feedback","textarea"),
     ]},
@@ -108,7 +108,7 @@ const NAV = [
       f("leadRef","Lead","select-ref",{ref:"leads__newlead", refLabel:["leadName","phone"], required:true}),
       f("customerName","Customer Name","text",{required:true}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"]}),
+      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("conversionDate","Conversion Date","date"),
       f("bookingAmount","Booking Amount (₹)","number"),
     ]},
@@ -123,7 +123,7 @@ const NAV = [
       f("panNo","PAN Number","text"),
       f("aadharNo","Aadhar Number","text"),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"]}),
+      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("kycStatus","KYC Status","select",{options:["Pending","Submitted","Verified","Rejected"]}),
     ]},
     { id:"documents", label:"Customer Documents", fields:[
@@ -177,15 +177,15 @@ const NAV = [
       f("unitsPerFloor","Units per Floor","number"),
     ]},
     { id:"floor", label:"Floor Master", fields:[
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"]}),
-      f("wingRef","Wing","select-ref",{ref:"projects__wing", refLabel:["wingName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], required:true}),
+      f("wingRef","Wing","select-ref",{ref:"projects__wing", refLabel:["wingName"], filterBy:{field:"towerRef", match:"towerRef", parentLabel:"Project"}}),
       f("floorNumber","Floor Number","text",{required:true}),
       f("floorType","Floor Type","select",{options:["Podium","Typical","Terrace","Stilt","Basement"]}),
     ]},
     { id:"unit", label:"Unit Master", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"]}),
-      f("floorRef","Floor","select-ref",{ref:"projects__floor", refLabel:["floorNumber"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
+      f("floorRef","Floor","select-ref",{ref:"projects__floor", refLabel:["floorNumber"], filterBy:{field:"towerRef", match:"towerRef", parentLabel:"Project"}}),
       f("unitNo","Unit No.","text",{required:true}),
       f("unitType","Unit Type","select",{options:UNIT_TYPES}),
       f("carpetArea","Carpet Area (sq.ft)","number"),
@@ -197,7 +197,8 @@ const NAV = [
 
   { id:"inventory", label:"Inventory Management", icon:"◈", kind:"group", sections:[
     { id:"flat", label:"Flat Inventory", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("unitNo","Flat No.","text",{required:true}),
       f("flatType","Flat Type","select",{options:UNIT_TYPES}),
       f("area","Area (sq.ft)","number"),
@@ -205,14 +206,16 @@ const NAV = [
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
     ]},
     { id:"shop", label:"Shop Inventory", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("shopNo","Shop No.","text",{required:true}),
       f("area","Area (sq.ft)","number"),
       f("rate","Rate (₹/sq.ft)","number"),
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
     ]},
     { id:"parking", label:"Parking Inventory", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("parkingNo","Parking No.","text",{required:true}),
       f("parkingType","Type","select",{options:["Two Wheeler","Four Wheeler","Covered","Open"]}),
       f("status","Status","select",{options:["Available","Booked","Sold","Blocked"]}),
@@ -235,7 +238,7 @@ const NAV = [
     { id:"form", label:"Booking Form", pdfKind:"booking", fields:[
       f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true}),
+      f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true, filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("bookingDate","Booking Date","date",{required:true}),
       f("bookingAmount","Booking Amount (₹)","number"),
       f("salesExecutive","Sales Executive","text"),
@@ -812,6 +815,14 @@ function isChairman(){
   return !!(currentProfile && currentProfile.role === "Chairman / Owner");
 }
 
+// Only these two roles may edit or delete any record anywhere in the ERP.
+// Everyone else can still add new entries, but cannot modify or remove
+// records that are already saved — keeping a clean, tamper-proof history.
+const EDIT_DELETE_ROLES = ["Chairman / Owner","Director"];
+function canEditDelete(){
+  return !!(currentProfile && EDIT_DELETE_ROLES.includes(currentProfile.role));
+}
+
 async function loadOrCreateProfile(user, typedName, typedRole){
   const ref = db.collection("team_members").doc(user.uid);
   const snap = await ref.get();
@@ -979,8 +990,20 @@ function bindSubtabs(container){
 
 /* ============================== GENERIC CRUD RENDERER ====================== */
 
-function refOptionsHtml(field, selectedId){
-  const refData = getData(field.ref);
+function refOptionsHtml(field, selectedId, filterValue){
+  let refData = getData(field.ref);
+  if(field.filterBy){
+    // Cascading dropdown: only show options whose parent matches the
+    // sibling field's current value (e.g. only Projects belonging to the
+    // selected Firm, or only Floors belonging to the selected Project).
+    if(!filterValue){
+      return `<option value="">— Select ${esc(field.filterBy.parentLabel||"parent")} first —</option>`;
+    }
+    refData = refData.filter(r => r[field.filterBy.match] === filterValue);
+    if(!refData.length){
+      return `<option value="">No records found for this ${esc(field.filterBy.parentLabel||"parent")} yet</option>`;
+    }
+  }
   if(!refData.length){
     return `<option value="">No records found — add under the related module first</option>`;
   }
@@ -1010,7 +1033,8 @@ function fieldInputHtml(field, key, value){
       field.options.map(o=>`<option value="${esc(o)}" ${o===value?"selected":""}>${esc(o)}</option>`).join("")
     }</select>`;
   } else if(field.type === "select-ref"){
-    inner = `<select id="${id}" ${req}>${refOptionsHtml(field, value)}</select>`;
+    const filterAttr = field.filterBy ? `data-filter-by="${esc(field.filterBy.field)}"` : "";
+    inner = `<select id="${id}" ${req} ${filterAttr}>${refOptionsHtml(field, value, null)}</select>`;
   } else if(field.type === "textarea"){
     inner = `<textarea id="${id}" ${req} placeholder="${esc(field.placeholder||"")}">${esc(value||"")}</textarea>`;
   } else if(field.type === "file"){
@@ -1044,6 +1068,23 @@ function bindFileInputs(mod, sec, key){
         toast("File attached: " + file.name);
       };
       reader.readAsDataURL(file);
+    });
+  });
+}
+
+// Wires up cascading dropdowns — e.g. once a Firm is chosen, the Project
+// dropdown in the same form only lists Projects belonging to that Firm; once
+// a Project is chosen, the Floor dropdown only lists Floors under it. This
+// stops the same floor numbers (or units) from every project appearing
+// mixed together in one long, confusing list.
+function bindCascadingSelects(mod, sec, key){
+  sec.fields.forEach(fl=>{
+    if(fl.type !== "select-ref" || !fl.filterBy) return;
+    const sourceEl = document.getElementById(`f-${key}-${fl.filterBy.field}`);
+    const targetEl = document.getElementById(`f-${key}-${fl.name}`);
+    if(!sourceEl || !targetEl) return;
+    sourceEl.addEventListener("change", ()=>{
+      targetEl.innerHTML = refOptionsHtml(fl, "", sourceEl.value);
     });
   });
 }
@@ -1089,6 +1130,7 @@ function renderGenericSection(mod, sec){
   main.innerHTML = html;
   bindSubtabs(main);
   bindFileInputs(mod, sec, key);
+  bindCascadingSelects(mod, sec, key);
 
   document.getElementById(`save-${key}`).addEventListener("click", ()=> saveRecord(mod, sec, key));
   document.getElementById(`cancel-${key}`).addEventListener("click", ()=> cancelEdit(mod, sec, key));
@@ -1163,6 +1205,7 @@ function cancelEdit(mod, sec, key, skipRerenderTable){
 }
 
 function editRecord(mod, sec, key, id){
+  if(!canEditDelete()){ toast("Only the Chairman/Owner or Director can edit records.", "error"); return; }
   const data = getData(key);
   const rec = data.find(r=>r.id === id);
   if(!rec) return;
@@ -1174,7 +1217,8 @@ function editRecord(mod, sec, key, id){
       const holder = document.getElementById(`f-${key}-${fl.name}-existing`);
       if(holder) holder.textContent = rec[fl.name] && rec[fl.name].name ? "Current file: " + rec[fl.name].name : "";
     } else if(fl.type === "select-ref"){
-      input.innerHTML = refOptionsHtml(fl, rec[fl.name]);
+      const filterVal = fl.filterBy ? rec[fl.filterBy.field] : null;
+      input.innerHTML = refOptionsHtml(fl, rec[fl.name], filterVal);
     } else {
       input.value = rec[fl.name] !== undefined ? rec[fl.name] : "";
     }
@@ -1186,6 +1230,7 @@ function editRecord(mod, sec, key, id){
 }
 
 async function deleteRecord(mod, sec, key, id){
+  if(!canEditDelete()){ toast("Only the Chairman/Owner or Director can delete records.", "error"); return; }
   if(!confirm("Delete this record permanently? This cannot be undone.")) return;
   try{
     await deleteRecordDoc(key, id);
@@ -1256,19 +1301,50 @@ function renderTable(mod, sec, key, term){
       ${cells}
       <td>${fmtDate(rec.createdAt)}</td>
       <td class="row-actions">
+        <button class="edit-btn" data-act="view" data-id="${rec.id}" style="background:var(--info-bg);color:var(--info);">👁 View</button>
         ${sec.pdfKind ? `<button class="edit-btn" data-act="pdf" data-id="${rec.id}" style="background:var(--gold-100);color:var(--gold-500);">📄 PDF</button>` : ""}
-        <button class="edit-btn" data-act="edit" data-id="${rec.id}">Edit</button>
-        <button class="del-btn" data-act="del" data-id="${rec.id}">Delete</button>
+        ${canEditDelete() ? `<button class="edit-btn" data-act="edit" data-id="${rec.id}">Edit</button>` : ""}
+        ${canEditDelete() ? `<button class="del-btn" data-act="del" data-id="${rec.id}">Delete</button>` : ""}
       </td>
     </tr>`;
   }).join("");
 
   tbody.querySelectorAll("[data-act='edit']").forEach(b=> b.addEventListener("click", ()=> editRecord(mod, sec, key, b.dataset.id)));
   tbody.querySelectorAll("[data-act='del']").forEach(b=> b.addEventListener("click", ()=> deleteRecord(mod, sec, key, b.dataset.id)));
+  tbody.querySelectorAll("[data-act='view']").forEach(b=> b.addEventListener("click", ()=>{
+    const rec = getData(key).find(r=>r.id===b.dataset.id);
+    if(rec) openRecordViewModal(mod, sec, rec);
+  }));
   tbody.querySelectorAll("[data-act='pdf']").forEach(b=> b.addEventListener("click", ()=>{
     const rec = getData(key).find(r=>r.id===b.dataset.id);
     if(rec) generateRecordPDF(sec.pdfKind, rec);
   }));
+}
+
+// Read-only detail popup — used by the "View" button on every table row, so
+// anyone (even roles without Edit/Delete rights) can see a record's full
+// details, including any text that got truncated in the table cells.
+function openRecordViewModal(mod, sec, rec){
+  const overlay = document.getElementById("viewModalOverlay");
+  const body = document.getElementById("viewModalBody");
+  document.getElementById("viewModalTitle").textContent = sec.label + " — Details";
+
+  let rows = sec.fields.map(fl=>{
+    let v = rec[fl.name];
+    if(fl.type === "select-ref") v = resolveRefLabel(fl, v);
+    else if(fl.type === "file") v = (v && v.name) ? v.name : "—";
+    else if(fl.type === "date") v = v ? fmtDate(v) : "—";
+    else if(fl.type === "number") v = (v!==undefined && v!=="") ? Number(v).toLocaleString("en-IN") : "—";
+    else v = v || "—";
+    return `<div class="view-row"><div class="view-row-label">${esc(fl.label)}</div><div class="view-row-value">${esc(v)}</div></div>`;
+  }).join("");
+  rows += `<div class="view-row"><div class="view-row-label">Added On</div><div class="view-row-value">${fmtDate(rec.createdAt)}</div></div>`;
+
+  body.innerHTML = rows;
+  overlay.classList.remove("hidden");
+}
+function closeRecordViewModal(){
+  document.getElementById("viewModalOverlay").classList.add("hidden");
 }
 
 function exportSectionCSV(mod, sec, key){
@@ -1390,6 +1466,59 @@ function computeOutstandingRows(){
       totalDue, totalPaid, outstanding,
     };
   });
+}
+
+function computeBookingSummaryByFirm(){
+  const firms = getData("projects__master");
+  const bookings = getData("booking__form");
+  const conversions = getData("leads__conversion");
+  return firms.map(firm=>{
+    const firmBookings = bookings.filter(b=>b.projectRef===firm.id);
+    const totalValue = firmBookings.reduce((s,b)=>s+(Number(b.bookingAmount)||0),0);
+    const firmConversions = conversions.filter(c=>c.projectRef===firm.id).length;
+    return { name: firm.projectName || "(untitled)", count: firmBookings.length, totalValue, conversions: firmConversions };
+  }).filter(r=>r.count>0 || r.conversions>0);
+}
+
+function computeSiteSummaryByFirm(){
+  const firms = getData("projects__master");
+  const dprEntries = getData("construction__dpr");
+  const progressEntries = getData("construction__progress");
+  const workOrders = getData("construction__workorders");
+  return firms.map(firm=>{
+    const firmDpr = dprEntries.filter(d=>d.projectRef===firm.id);
+    const firmProgress = progressEntries.filter(p=>p.projectRef===firm.id);
+    const avgProgress = firmProgress.length
+      ? Math.round(firmProgress.reduce((s,p)=>s+(Number(p.percentComplete)||0),0)/firmProgress.length)
+      : 0;
+    const pendingWO = workOrders.filter(w=>w.projectRef===firm.id && w.status!=="Completed").length;
+    return { name: firm.projectName || "(untitled)", dprCount: firmDpr.length, avgProgress, pendingWO };
+  }).filter(r=>r.dprCount>0 || r.avgProgress>0 || r.pendingWO>0);
+}
+
+function computeAccountsSummaryByFirm(){
+  const firms = getData("projects__master");
+  const receipts = getData("payments__receipts");
+  const bookings = getData("booking__form");
+  const units = getData("projects__unit");
+  const outstandingRows = computeOutstandingRows();
+
+  return firms.map(firm=>{
+    const firmUnitIds = new Set(units.filter(u=>u.projectRef===firm.id).map(u=>u.id));
+    const firmBookings = bookings.filter(b=>b.projectRef===firm.id || firmUnitIds.has(b.unitRef));
+    const firmBookingIds = new Set(firmBookings.map(b=>b.id));
+    const totalCollected = receipts.filter(r=>firmBookingIds.has(r.bookingRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
+    const totalOutstanding = outstandingRows.filter(r=>firmBookingIds.has(r.id)).reduce((s,r)=>s+Math.max(0,r.outstanding),0);
+    return { name: firm.projectName || "(untitled)", totalCollected, totalOutstanding };
+  }).filter(r=>r.totalCollected>0 || r.totalOutstanding>0);
+}
+
+function renderSummaryTable(rows, columns){
+  if(!rows.length) return emptyState("📊","No data yet","Add records in the related module to see this summary");
+  return `<div class="table-scroll"><table class="data-table">
+    <thead><tr>${columns.map(c=>`<th>${esc(c.h)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${columns.map(c=>`<td>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
 }
 
 function computeProjectDashboardRows(){
@@ -1646,15 +1775,22 @@ async function getLogoDataURL(){
 function ref(key, labels){ return {ref:key, refLabel:labels}; }
 
 function pdfLetterhead(doc, title){
+  const company = (typeof appSettings !== "undefined" && appSettings.company) ? appSettings.company : {};
   doc.setFillColor(15,39,67);
   doc.rect(0,0,210,30,"F");
   doc.setTextColor(255,255,255);
   doc.setFont("helvetica","bold");
   doc.setFontSize(16);
-  doc.text("MUNDKAR REALTY", 14, 14);
+  doc.text((company.name || "MUNDKAR REALTY").toUpperCase(), 14, 14);
   doc.setFont("helvetica","normal");
-  doc.setFontSize(9);
-  doc.text("Real Estate Developer ERP & CRM", 14, 20);
+  doc.setFontSize(8.5);
+  const contactLine = [company.address, company.phone, company.email].filter(Boolean).join("   |   ");
+  if(contactLine){
+    doc.text(contactLine, 14, 20, {maxWidth: 140});
+  }
+  if(company.gstin){
+    doc.text(`GSTIN: ${company.gstin}`, 14, 25);
+  }
   doc.setDrawColor(201,162,39);
   doc.setLineWidth(1);
   doc.line(0,30,210,30);
@@ -1689,6 +1825,36 @@ function pdfKeyValueRow(doc, x, y, label, value, colWidth){
   doc.text(String(value||"—"), x, y+5.5, {maxWidth: colWidth||85});
 }
 
+// Draws a titled, bordered box (e.g. "Client Details", "Payment Details") with
+// clean label/value rows inside — used to give every document a consistent,
+// proper letter-format look. Returns the Y position right after the box.
+function pdfSectionBox(doc, x, y, width, title, rows){
+  const rowHeight = 7;
+  const headerHeight = 8;
+  const boxHeight = headerHeight + rows.length*rowHeight + 5;
+
+  doc.setFillColor(247,236,201);
+  doc.setDrawColor(226,231,238);
+  doc.setLineWidth(0.3);
+  doc.rect(x, y, width, headerHeight, "FD");
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(15,39,67);
+  doc.text(title.toUpperCase(), x+4, y+5.5);
+
+  doc.setDrawColor(226,231,238);
+  doc.rect(x, y+headerHeight, width, boxHeight-headerHeight, "S");
+
+  let ry = y + headerHeight + 6.5;
+  rows.forEach(([label,value])=>{
+    doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(91,106,128);
+    doc.text(label, x+4, ry);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(20,30,45);
+    doc.text(String(value===undefined||value===null||value==="" ? "—" : value), x+56, ry, {maxWidth: width-60});
+    ry += rowHeight;
+  });
+
+  return y + boxHeight;
+}
+
 async function generateRecordPDF(kind, rec){
   if(typeof window.jspdf === "undefined"){
     toast("PDF library did not load — check your internet connection and try again.", "error");
@@ -1710,7 +1876,21 @@ async function generateRecordPDF(kind, rec){
 
 function placeLogoTopRight(doc, logo){
   if(!logo) return;
-  try{ doc.addImage(logo, "PNG", 160, 4, 36, 22); } catch(e){ /* ignore bad image */ }
+  try{ doc.addImage(logo, "PNG", 168, 4, 30, 20); } catch(e){ /* ignore bad image */ }
+}
+
+// Resolves a Booking record into its Client / Property / Firm details, for
+// documents (like Receipts) that only store a bookingRef directly.
+function resolveBookingContext(bookingId){
+  const bookings = getData("booking__form");
+  const b = bookings.find(x=>x.id===bookingId);
+  if(!b) return { customer:"—", unit:"—", project:"—", booking:b };
+  return {
+    customer: resolveRefLabel(ref("customers__master", ["customerName","phone"]), b.customerRef),
+    unit: resolveRefLabel(ref("projects__unit", ["unitNo","unitType"]), b.unitRef),
+    project: resolveRefLabel(ref("projects__master", ["projectName"]), b.projectRef),
+    booking: b,
+  };
 }
 
 function drawBookingFormPDF(doc, rec, logo){
@@ -1721,21 +1901,32 @@ function drawBookingFormPDF(doc, rec, logo){
   const project = resolveRefLabel(ref("projects__master", ["projectName"]), rec.projectRef);
   const unit = resolveRefLabel(ref("projects__unit", ["unitNo","unitType"]), rec.unitRef);
 
-  let y = 58;
-  pdfKeyValueRow(doc, 14, y, "Customer", customer, 85); pdfKeyValueRow(doc, 110, y, "Firm", project, 85);
-  y += 16;
-  pdfKeyValueRow(doc, 14, y, "Unit", unit, 85); pdfKeyValueRow(doc, 110, y, "Booking Date", fmtDate(rec.bookingDate), 85);
-  y += 16;
-  pdfKeyValueRow(doc, 14, y, "Booking Amount", fmtMoney(rec.bookingAmount), 85); pdfKeyValueRow(doc, 110, y, "Payment Plan", rec.paymentPlan, 85);
-  y += 16;
-  pdfKeyValueRow(doc, 14, y, "Sales Executive", rec.salesExecutive, 85); pdfKeyValueRow(doc, 110, y, "Booking ID", (rec.id||"").slice(-8).toUpperCase(), 85);
+  let y = 54;
+  y = pdfSectionBox(doc, 14, y, 182, "Client Details", [
+    ["Client Name", customer],
+    ["Booking ID", (rec.id||"").slice(-8).toUpperCase()],
+  ]);
+  y += 8;
+  y = pdfSectionBox(doc, 14, y, 182, "Property Details", [
+    ["Firm", project],
+    ["Unit", unit],
+  ]);
+  y += 8;
+  y = pdfSectionBox(doc, 14, y, 182, "Booking & Payment Details", [
+    ["Booking Date", fmtDate(rec.bookingDate)],
+    ["Booking Amount", fmtMoney(rec.bookingAmount)],
+    ["Payment Mode / Plan", rec.paymentPlan],
+    ["Sales Executive", rec.salesExecutive],
+  ]);
 
-  y += 24;
+  y += 12;
   doc.setFont("helvetica","italic"); doc.setFontSize(9); doc.setTextColor(120,130,145);
-  doc.text("This booking form confirms the applicant's intent to book the above unit, subject to the terms of", 14, y);
-  doc.text("the Agreement for Sale and applicable RERA regulations.", 14, y+5);
+  const declText = "This booking form confirms the applicant's intent to book the above unit, subject to the terms of the Agreement for Sale and applicable RERA regulations.";
+  const declLines = doc.splitTextToSize(declText, 182);
+  doc.text(declLines, 14, y);
+  y += declLines.length*5 + 6;
 
-  pdfSignatureBlock(doc, y+34, "Applicant / Customer Signature", "Authorized Signatory — Mundkar Realty");
+  pdfSignatureBlock(doc, Math.min(y+22, 275), "Applicant / Customer Signature", "Authorized Signatory");
 }
 
 function drawAllotmentLetterPDF(doc, rec, logo){
@@ -1746,25 +1937,29 @@ function drawAllotmentLetterPDF(doc, rec, logo){
   const unit = resolveRefLabel(ref("projects__unit", ["unitNo","unitType"]), rec.unitRef);
   const booking = resolveRefLabel(ref("booking__form", ["bookingDate","bookingAmount"]), rec.bookingRef);
 
-  let y = 58;
+  let y = 54;
   doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(20,30,45);
   doc.text(`Date: ${fmtDate(rec.letterDate)}`, 14, y);
-  y += 10;
-  doc.text(`To,`, 14, y); y += 6;
+  y += 9;
+  doc.text("To,", 14, y); y += 6;
   doc.setFont("helvetica","bold"); doc.text(customer, 14, y); y += 10;
 
   doc.setFont("helvetica","normal");
   doc.text("Dear Sir/Madam,", 14, y); y += 8;
-  const introText = `We are pleased to confirm the allotment of Unit ${unit} to you, against Booking Reference "${booking}", `
-    + `as per the details below. This letter serves as formal confirmation of your allotment pending execution of the `
-    + `Agreement for Sale.`;
+  const introText = `We are pleased to confirm the allotment of the unit detailed below to you, against Booking Reference "${booking}". This letter serves as formal confirmation of your allotment pending execution of the Agreement for Sale.`;
   const introLines = doc.splitTextToSize(introText, 182);
   doc.text(introLines, 14, y);
   y += introLines.length*5.5 + 8;
 
-  pdfKeyValueRow(doc, 14, y, "Allotted Unit", unit, 85);
-  pdfKeyValueRow(doc, 110, y, "Allotment / Consideration Amount", fmtMoney(rec.allotmentAmount), 85);
-  y += 18;
+  y = pdfSectionBox(doc, 14, y, 182, "Client Details", [
+    ["Client Name", customer],
+  ]);
+  y += 8;
+  y = pdfSectionBox(doc, 14, y, 182, "Property Details", [
+    ["Allotted Unit", unit],
+    ["Allotment / Consideration Amount", fmtMoney(rec.allotmentAmount)],
+  ]);
+  y += 10;
 
   if(rec.terms){
     doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(91,106,128);
@@ -1775,44 +1970,74 @@ function drawAllotmentLetterPDF(doc, rec, logo){
     y += termLines.length*5 + 8;
   }
 
-  y += 6;
+  y += 4;
   doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(20,30,45);
   doc.text("Please sign and return a copy of this letter as a token of your acceptance.", 14, y);
 
-  pdfSignatureBlock(doc, y+30, "Customer Acceptance Signature", "Authorized Signatory — Mundkar Realty");
+  pdfSignatureBlock(doc, Math.min(y+26, 275), "Customer Acceptance Signature", "Authorized Signatory");
 }
 
 function drawReceiptPDF(doc, rec, logo){
-  pdfLetterhead(doc, "PAYMENT RECEIPT");
+  pdfLetterhead(doc, "PAYMENT RECEIPT / VOUCHER");
   placeLogoTopRight(doc, logo);
 
-  const booking = resolveRefLabel(ref("booking__form", ["bookingDate","bookingAmount"]), rec.bookingRef);
+  const ctx = resolveBookingContext(rec.bookingRef);
 
-  let y = 58;
-  pdfKeyValueRow(doc, 14, y, "Receipt No.", rec.receiptNo, 85); pdfKeyValueRow(doc, 110, y, "Date", fmtDate(rec.date), 85);
-  y += 16;
-  pdfKeyValueRow(doc, 14, y, "Booking Reference", booking, 85); pdfKeyValueRow(doc, 110, y, "Mode of Payment", rec.mode, 85);
-  y += 16;
+  let y = 54;
+  y = pdfSectionBox(doc, 14, y, 182, "Client Details", [
+    ["Client Name", ctx.customer],
+  ]);
+  y += 8;
+  y = pdfSectionBox(doc, 14, y, 182, "Property Details", [
+    ["Firm", ctx.project],
+    ["Unit", ctx.unit],
+  ]);
+  y += 8;
+  y = pdfSectionBox(doc, 14, y, 182, "Payment Details", [
+    ["Receipt No.", rec.receiptNo],
+    ["Date", fmtDate(rec.date)],
+    ["Payment Mode", rec.mode],
+    ["Received By", rec.receivedBy],
+  ]);
 
+  y += 10;
   doc.setFillColor(247,236,201);
-  doc.rect(14, y-6, 182, 16, "F");
+  doc.setDrawColor(201,162,39);
+  doc.rect(14, y-6, 182, 16, "FD");
   doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(15,39,67);
   doc.text(`Amount Received: ${fmtMoney(rec.amount)}`, 18, y+3);
-  y += 24;
-
-  pdfKeyValueRow(doc, 14, y, "Received By", rec.receivedBy, 85);
-  y += 30;
+  y += 26;
 
   doc.setFont("helvetica","italic"); doc.setFontSize(9); doc.setTextColor(120,130,145);
-  doc.text("This is a system-generated receipt acknowledging the payment described above.", 14, y);
+  doc.text("This is a system-generated receipt/voucher acknowledging the payment described above.", 14, y);
 
-  pdfSignatureBlock(doc, y+22, "Customer Signature", "Authorized Signatory — Mundkar Realty");
+  pdfSignatureBlock(doc, Math.min(y+22, 275), "Customer Signature", "Authorized Signatory");
 }
 
 /* ============================== DASHBOARD =================================== */
 
+const DASHBOARD_FULL_ROLES = ["Chairman / Owner","Director","Admin"];
+const DASHBOARD_ROLE_WIDGETS = {
+  "Project Manager": { kpis:["inventory","construction","leads"], sections:["inventoryByFirm","leadsChart","recentBookings","bookingSummary","siteSummary"] },
+  "Sales Manager":   { kpis:["leads","revenue","inventory"], sections:["leadsChart","recentBookings","inventoryDonut","bookingSummary"] },
+  "Sales Executive": { kpis:["leads","revenue"], sections:["leadsChart","recentBookings","bookingSummary"] },
+  "Accountant":      { kpis:["revenue","collections","pending"], sections:["recentReceipts","accountsSummary"] },
+  "Site Engineer":   { kpis:["construction"], sections:["recentDPR","siteSummary"] },
+  "Purchase Manager":{ kpis:[], sections:["recentPOs"] },
+  "HR Manager":      { kpis:["employees"], sections:["recentAttendance"] },
+  "Customer":        { kpis:["pending"], sections:["recentReceipts"] },
+};
+function getDashboardWidgetsForRole(role){
+  if(!role || DASHBOARD_FULL_ROLES.includes(role)) return null; // null = show everything
+  return DASHBOARD_ROLE_WIDGETS[role] || null; // unmapped roles also get the full view
+}
+
 function renderDashboard(){
   const main = document.getElementById("mainContent");
+  const role = currentProfile ? currentProfile.role : null;
+  const widgets = getDashboardWidgetsForRole(role);
+  const showKpi = (id)=> !widgets || widgets.kpis.includes(id);
+  const showSection = (id)=> !widgets || widgets.sections.includes(id);
 
   const leads = getData("leads__newlead");
   const conversions = getData("leads__conversion");
@@ -1821,6 +2046,10 @@ function renderDashboard(){
   const units = getData("projects__unit");
   const firms = getData("projects__master");
   const progress = getData("construction__progress");
+  const dprEntries = getData("construction__dpr");
+  const purchaseOrders = getData("procurement__po");
+  const employees = getData("hr__employee");
+  const leaveRequests = getData("hr__leave");
 
   const outstandingRows = computeOutstandingRows();
   const overdueRows = outstandingRows.filter(r=>r.outstanding > 0);
@@ -1841,7 +2070,6 @@ function renderDashboard(){
   STATUS_LEAD.forEach(s=>leadStatusCounts[s]=0);
   leads.forEach(l=>{ if(leadStatusCounts[l.status]!==undefined) leadStatusCounts[l.status]++; });
 
-  // Per-firm/project inventory breakdown, for the chart further down
   const inventoryByFirm = firms.map(firm=>{
     const firmUnits = units.filter(u=>u.projectRef === firm.id);
     const counts = {Available:0, Booked:0, Sold:0, Blocked:0};
@@ -1849,52 +2077,143 @@ function renderDashboard(){
     return { name: firm.projectName || "(untitled)", total: firmUnits.length, counts };
   }).filter(f=>f.total > 0);
 
-  const html = `
-    <div class="kpi-grid">
-      ${kpiCard("💰","Total Revenue (Booked)", fmtMoney(totalBookingValue), bookings.length + " booking" + (bookings.length===1?"":"s") + " recorded", "var(--success-bg)","var(--success)")}
-      ${kpiCard("🧾","Total Collections", fmtMoney(totalCollections), receipts.length + " receipt" + (receipts.length===1?"":"s") + " recorded", "var(--info-bg)","var(--info)")}
-      ${kpiCard("⏳","Pending Payments", fmtMoney(totalOutstanding), overdueRows.length + " booking" + (overdueRows.length===1?"":"s") + " with dues", "var(--warning-bg)","var(--warning)")}
-      ${kpiCard("🏢","Inventory Status", totalUnits ? (unitStatusCounts.Available + " Available / " + totalUnits + " Total") : "0 Units", totalUnits ? unitStatusCounts.Sold + " sold · " + unitStatusCounts.Booked + " booked" : "Add units under Projects Management", "var(--gold-100)","var(--gold-500)")}
-      ${kpiCard("🏗️","Construction Progress", progress.length ? avgProgress+"% Avg" : "No Data", progress.length ? progress.length + " milestone" + (progress.length===1?"":"s") + " tracked" : "Add entries under Construction Management", "var(--info-bg)","var(--info)")}
-      ${kpiCard("🎯","Lead Summary", leads.length + " Total Leads", conversions.length + " converted so far", "var(--success-bg)","var(--success)")}
-    </div>
+  const activeEmployees = employees.filter(e=>e.status==="Active").length;
 
-    <div class="dash-grid">
-      <div class="card">
+  let kpiHtml = "";
+  if(showKpi("revenue")) kpiHtml += kpiCard("💰","Total Revenue (Booked)", fmtMoney(totalBookingValue), bookings.length + " booking" + (bookings.length===1?"":"s") + " recorded", "var(--success-bg)","var(--success)");
+  if(showKpi("collections")) kpiHtml += kpiCard("🧾","Total Collections", fmtMoney(totalCollections), receipts.length + " receipt" + (receipts.length===1?"":"s") + " recorded", "var(--info-bg)","var(--info)");
+  if(showKpi("pending")) kpiHtml += kpiCard("⏳","Pending Payments", fmtMoney(totalOutstanding), overdueRows.length + " booking" + (overdueRows.length===1?"":"s") + " with dues", "var(--warning-bg)","var(--warning)");
+  if(showKpi("inventory")) kpiHtml += kpiCard("🏢","Inventory Status", totalUnits ? (unitStatusCounts.Available + " Available / " + totalUnits + " Total") : "0 Units", totalUnits ? unitStatusCounts.Sold + " sold · " + unitStatusCounts.Booked + " booked" : "Add units under Projects Management", "var(--gold-100)","var(--gold-500)");
+  if(showKpi("construction")) kpiHtml += kpiCard("🏗️","Construction Progress", progress.length ? avgProgress+"% Avg" : "No Data", progress.length ? progress.length + " milestone" + (progress.length===1?"":"s") + " tracked" : "Add entries under Construction Management", "var(--info-bg)","var(--info)");
+  if(showKpi("leads")) kpiHtml += kpiCard("🎯","Lead Summary", leads.length + " Total Leads", conversions.length + " converted so far", "var(--success-bg)","var(--success)");
+  if(showKpi("employees")) kpiHtml += kpiCard("👥","Employees", activeEmployees + " Active", employees.length + " total on record", "var(--info-bg)","var(--info)");
+
+  let topGridHtml = "";
+  if(showSection("leadsChart") || showSection("inventoryDonut")){
+    topGridHtml += `<div class="dash-grid">`;
+    if(showSection("leadsChart")){
+      topGridHtml += `<div class="card">
         <div class="card-head"><div><h3>Leads by Status</h3><p class="hint">Distribution of all leads currently in your pipeline</p></div></div>
         ${leads.length ? renderBarChart(leadStatusCounts) : emptyState("🎯","No leads yet","Add your first lead under Lead Management → New Lead")}
-      </div>
-      <div class="card">
+      </div>`;
+    }
+    if(showSection("inventoryDonut")){
+      topGridHtml += `<div class="card">
         <div class="card-head"><div><h3>Inventory Breakdown</h3><p class="hint">Unit status across all projects</p></div></div>
         ${totalUnits ? renderDonutLegend(unitStatusCounts) : emptyState("🏢","No units yet","Add units under Projects Management → Unit Master")}
-      </div>
-    </div>
+      </div>`;
+    }
+    topGridHtml += `</div>`;
+  }
 
-    <div class="card mt-20">
-      <div class="card-head"><div><h3>Inventory by Firm / Project</h3><p class="hint">How many units are available vs. sold, broken down per firm — add Firm details under Projects Management for a name to show here</p></div></div>
+  let firmChartHtml = "";
+  if(showSection("inventoryByFirm")){
+    firmChartHtml = `<div class="card mt-20">
+      <div class="card-head"><div><h3>Inventory by Firm / Project</h3><p class="hint">How many units are available vs. sold, broken down per firm</p></div></div>
       ${inventoryByFirm.length ? renderInventoryByFirm(inventoryByFirm) : emptyState("🏢","No project-wise inventory yet","Add units under Projects Management → Unit Master, linked to a Firm")}
-    </div>
+    </div>`;
+  }
 
-    <div class="dash-grid mt-20">
-      <div class="card">
-        <div class="card-head"><div><h3>Recent Bookings</h3><p class="hint">Latest entries from Booking Management</p></div></div>
-        ${renderMiniTable(bookings, [
-            {h:"Booking Date", get:r=>fmtDate(r.bookingDate)},
-            {h:"Amount", get:r=>fmtMoney(r.bookingAmount)},
-            {h:"Payment Plan", get:r=>r.paymentPlan||"—"},
-          ], "No bookings recorded yet.")}
-      </div>
-      <div class="card">
-        <div class="card-head"><div><h3>Recent Receipts</h3><p class="hint">Latest entries from Payment Management → Receipts</p></div></div>
-        ${renderMiniTable(receipts, [
-            {h:"Date", get:r=>fmtDate(r.date)},
-            {h:"Receipt No.", get:r=>r.receiptNo||"—"},
-            {h:"Amount", get:r=>fmtMoney(r.amount)},
-          ], "No receipts recorded yet.")}
-      </div>
-    </div>
-  `;
-  main.innerHTML = html;
+  let deptSummaryHtml = "";
+  const deptCards = [];
+  if(showSection("bookingSummary")){
+    const rows = computeBookingSummaryByFirm();
+    deptCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Booking Summary</h3><p class="hint">Firm-wise bookings and conversions</p></div></div>
+      ${renderSummaryTable(rows, [
+        {h:"Firm", get:r=>r.name},
+        {h:"Bookings", get:r=>r.count},
+        {h:"Total Value", get:r=>fmtMoney(r.totalValue)},
+        {h:"Conversions", get:r=>r.conversions},
+      ])}
+    </div>`);
+  }
+  if(showSection("siteSummary")){
+    const rows = computeSiteSummaryByFirm();
+    deptCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Site / Construction Summary</h3><p class="hint">Firm-wise construction activity</p></div></div>
+      ${renderSummaryTable(rows, [
+        {h:"Firm", get:r=>r.name},
+        {h:"DPR Entries", get:r=>r.dprCount},
+        {h:"Avg Progress", get:r=>r.avgProgress+"%"},
+        {h:"Pending Work Orders", get:r=>r.pendingWO},
+      ])}
+    </div>`);
+  }
+  if(showSection("accountsSummary")){
+    const rows = computeAccountsSummaryByFirm();
+    deptCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Accounts Summary</h3><p class="hint">Firm-wise collections and outstanding dues</p></div></div>
+      ${renderSummaryTable(rows, [
+        {h:"Firm", get:r=>r.name},
+        {h:"Total Collected", get:r=>fmtMoney(r.totalCollected)},
+        {h:"Total Outstanding", get:r=>fmtMoney(r.totalOutstanding)},
+      ])}
+    </div>`);
+  }
+  if(deptCards.length){
+    deptSummaryHtml = `<div class="dash-grid mt-20">${deptCards.join("")}</div>`;
+  }
+
+  let bottomGridHtml = "";
+  const bottomCards = [];
+  if(showSection("recentBookings")){
+    bottomCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Recent Bookings</h3><p class="hint">Latest entries from Booking Management</p></div></div>
+      ${renderMiniTable(bookings, [
+          {h:"Booking Date", get:r=>fmtDate(r.bookingDate)},
+          {h:"Amount", get:r=>fmtMoney(r.bookingAmount)},
+          {h:"Payment Plan", get:r=>r.paymentPlan||"—"},
+        ], "No bookings recorded yet.")}
+    </div>`);
+  }
+  if(showSection("recentReceipts")){
+    bottomCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Recent Receipts</h3><p class="hint">Latest entries from Payment Management → Receipts</p></div></div>
+      ${renderMiniTable(receipts, [
+          {h:"Date", get:r=>fmtDate(r.date)},
+          {h:"Receipt No.", get:r=>r.receiptNo||"—"},
+          {h:"Amount", get:r=>fmtMoney(r.amount)},
+        ], "No receipts recorded yet.")}
+    </div>`);
+  }
+  if(showSection("recentDPR")){
+    bottomCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Recent Site Reports (DPR)</h3><p class="hint">Latest entries from Construction Management → DPR</p></div></div>
+      ${renderMiniTable(dprEntries, [
+          {h:"Date", get:r=>fmtDate(r.date)},
+          {h:"Labour Count", get:r=>r.laborCount||"—"},
+          {h:"Weather", get:r=>r.weather||"—"},
+        ], "No DPR entries recorded yet.")}
+    </div>`);
+  }
+  if(showSection("recentPOs")){
+    bottomCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Recent Purchase Orders</h3><p class="hint">Latest entries from Procurement &amp; Materials → Purchase Orders</p></div></div>
+      ${renderMiniTable(purchaseOrders, [
+          {h:"PO No.", get:r=>r.poNo||"—"},
+          {h:"Amount", get:r=>fmtMoney(r.totalAmount)},
+          {h:"Status", get:r=>r.status||"—"},
+        ], "No purchase orders recorded yet.")}
+    </div>`);
+  }
+  if(showSection("recentAttendance")){
+    bottomCards.push(`<div class="card">
+      <div class="card-head"><div><h3>Recent Leave Requests</h3><p class="hint">Latest entries from HR &amp; Payroll → Leave Management</p></div></div>
+      ${renderMiniTable(leaveRequests, [
+          {h:"Leave Type", get:r=>r.leaveType||"—"},
+          {h:"From", get:r=>fmtDate(r.fromDate)},
+          {h:"Status", get:r=>r.status||"—"},
+        ], "No leave requests recorded yet.")}
+    </div>`);
+  }
+  if(bottomCards.length){
+    bottomGridHtml = `<div class="dash-grid mt-20">${bottomCards.join("")}</div>`;
+  }
+
+  const roleNote = widgets ? `<p class="muted" style="font-size:11.5px;margin-bottom:14px;">Showing a dashboard customized for your role (${esc(role)}). Chairman/Owner, Director and Admin see the full dashboard.</p>` : "";
+
+  main.innerHTML = `${roleNote}<div class="kpi-grid">${kpiHtml}</div>${topGridHtml}${firmChartHtml}${deptSummaryHtml}${bottomGridHtml}`;
 }
 
 function kpiCard(icon,label,value,foot,bg,fg){
@@ -2426,6 +2745,14 @@ async function init(){
   });
 
   document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+  document.getElementById("viewModalClose").addEventListener("click", closeRecordViewModal);
+  document.getElementById("viewModalOverlay").addEventListener("click", (e)=>{
+    if(e.target.id === "viewModalOverlay") closeRecordViewModal();
+  });
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape") closeRecordViewModal();
+  });
 
   document.getElementById("menuToggle").addEventListener("click", ()=>{
     document.getElementById("sidebar").classList.add("open");

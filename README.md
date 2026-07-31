@@ -58,7 +58,7 @@ You can add custom roles any time under **Settings → User Roles**, and control
 2. **Lead Management** — New Lead, Follow Up, Lead Source, Site Visit, Lead Status, Lead Conversion
 3. **Customer CRM** — Customer Master, Customer Documents, Communication History, Customer Support
 4. **Projects Management** — Firm Master, Project Master, Wing Master, Floor Master, Unit Master (Unit Master now captures **Total Consideration (₹)** instead of a per-sq.ft rate)
-5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory, Availability Status, Booking Status
+5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory (each now with a Firm + cascading Project dropdown), Availability Status, Booking Status
 6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
 7. **Payment Management** — Payment Schedule, Receipts (📄 downloadable PDF receipts), **Outstanding Amount (fully auto-calculated — no manual entry)**, Demand Letters, Collection Tracking
 8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger, Profit & Loss, Balance Sheet, GST Reports
@@ -76,16 +76,47 @@ Every data-entry module above gives you a **form to add records** and a **table 
 
 ### PDF documents
 
-Three places generate a ready-to-print, logo-branded PDF via a **📄 PDF** button next to each record:
-- **Booking Form** (Booking Management) — customer, unit, amount, payment plan, with a signature line for the customer and an authorized signatory line for Mundkar Realty.
-- **Allotment Letter** (Booking Management) — a formal letter confirming the unit allotment, with optional custom terms, ready for the client to sign and return.
-- **Payment Receipts** (Payment Management) — a formatted receipt showing the amount received, mode, and reference, with a signature line.
+Three places generate a ready-to-print, logo-branded PDF via a **📄 PDF** button next to each record — all in a proper letter format with clearly boxed Client Details, Property Details, and Payment Details sections:
+- **Booking Form** (Booking Management) — Client Details, Property Details (Firm + Unit), and Booking & Payment Details (date, amount, payment mode/plan, sales executive), with a signature line for the customer and an authorized signatory line.
+- **Allotment Letter** (Booking Management) — a formal letter addressed to the client confirming the unit allotment, with a Client Details box, a Property Details box, optional custom terms, and signature lines — ready for the client to sign and return.
+- **Payment Receipts / Vouchers** (Payment Management) — Client Details (auto-pulled from the linked Booking), Property Details, and Payment Details (receipt no., date, mode, received by), with the amount received highlighted and a signature line.
 
-These are generated entirely in your browser (via the jsPDF library) and download straight to your device — no data is sent anywhere else to create them.
+The header shows your company name and, if filled in under **Settings → Company Settings**, your address/phone/email/GSTIN as a proper letterhead — no generic tagline. These PDFs are generated entirely in your browser (via the jsPDF library, loaded from a CDN — an internet connection is needed the moment you click "PDF") and download straight to your device; no data is sent anywhere else to create them.
 
 ### Firm → Project → Wing → Floor → Unit hierarchy
 
 Projects Management now models a two-level organisation: a **Firm** (e.g. a company or entity under the Mundkar Realty group) can run multiple **Projects** (previously called "Tower"), each with Wings, Floors, and Units underneath. Every "Firm" dropdown across the app (Leads, Customers, Bookings, Payments, Construction, Procurement, RERA, Budget, etc.) refers to the Firm Master; every "Project" dropdown refers to what's set up under Project Master.
+
+### Role-based dashboards
+
+The Dashboard homepage now shows a different set of KPIs and panels depending on who's signed in:
+- **Chairman / Owner, Director, Admin** — see the full dashboard (every KPI and chart).
+- **Sales Manager / Sales Executive** — see Leads, Bookings, and Inventory-focused widgets.
+- **Accountant** — sees Revenue, Collections, and Pending Payments.
+- **Site Engineer** — sees Construction Progress and recent DPR entries.
+- **Purchase Manager** — sees recent Purchase Orders.
+- **HR Manager** — sees employee counts and recent leave requests.
+- **Project Manager** — sees Inventory, Construction, and Leads together.
+- **Customer** — sees a simple Pending Payments + Receipts view.
+
+Any role not listed above still sees the full dashboard by default. This only changes what's shown on the Dashboard home page — sidebar module access is still controlled separately under **Settings → Permissions**.
+
+### Who can edit or delete records
+
+Only the **Chairman / Owner** and **Director** roles can edit or delete any record anywhere in the ERP. Every other role (Sales Executive, Site Engineer, Accountant, etc.) can still **add new entries** in any module they have access to, but the Edit and Delete buttons are hidden for them, and attempting to trigger them directly is blocked with a message. This keeps a clean, tamper-proof history — once entered, only the two most senior roles can correct or remove a record.
+
+### Viewing full record details
+
+Every table row has a **👁 View** button (alongside Export CSV at the top of the table) that opens a clean, read-only popup showing every field of that record in full — useful for anyone without Edit/Delete rights, and for seeing long notes or remarks that get shortened in the table itself.
+
+### Dashboard department summaries
+
+Alongside the KPI cards, the Dashboard now shows separate, firm-wise summary tables for each department, so you can see everything at a glance without opening each module:
+- **Booking Summary** — bookings count, total value, and conversions, per Firm.
+- **Site / Construction Summary** — DPR entry count, average construction progress, and pending work orders, per Firm.
+- **Accounts Summary** — total collected and total outstanding, per Firm.
+
+Chairman/Owner, Director and Admin see all three; other roles see the ones most relevant to them (e.g. Accountant sees Accounts Summary, Site Engineer sees Site Summary, Sales roles see Booking Summary) as part of their role-based dashboard described above.
 
 ## 5. How data connects (relational fields)
 
@@ -93,9 +124,19 @@ Many forms include dropdowns that pull from other modules instead of free text, 
 - A **Site Visit** links to a **Lead** and a **Unit**
 - A **Booking** links to a **Customer** and a **Unit**
 - **Payments, Demand Letters and Agreements** link to a **Booking**
-- **Units** link to a **Project / Tower / Floor**
+- **Units** link to a **Firm / Project / Floor**
 
-If a dropdown shows *"No records found"*, it just means you haven't added any records in that related module yet — add the parent record first (e.g. add a Project before adding a Tower).
+If a dropdown shows *"No records found"*, it just means you haven't added any records in that related module yet — add the parent record first (e.g. add a Firm before adding a Project).
+
+### Cascading dropdowns (no more mixed-up lists)
+
+Several dropdowns now automatically filter based on a sibling field in the same form, so you're never shown irrelevant options:
+- **Unit Master** — pick a **Firm** first, and the **Project** dropdown only shows Projects belonging to that Firm; pick a Project, and the **Floor** dropdown only shows Floors belonging to that Project.
+- **Floor Master** — pick a **Project**, and the **Wing** dropdown only shows Wings belonging to that Project.
+- **Inventory (Flat/Shop/Parking)** — pick a **Firm**, and the **Project** dropdown filters to that Firm's Projects.
+- **Customer Master, Booking Form, Site Visit, Lead Conversion** — pick a **Firm**, and the **Unit** dropdown only shows units belonging to that Firm.
+
+Until the parent field is chosen, the dependent dropdown shows "— Select [parent] first —" instead of an empty or overwhelming list. This means, for example, if Project A has floors 1–12 and Project B has floors 1–7, selecting Project B's floor dropdown will only ever show 1–7 — never a combined, repeating list from every project at once.
 
 ## 6. Where your data lives
 
