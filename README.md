@@ -61,9 +61,9 @@ You can add custom roles any time under **Settings → User Roles**, and control
 5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory, Availability Status, and Booking Status — all five are now **read-only, auto-synced views** pulled live from Projects Management → Unit Master. There's nothing to type here; add or update a unit once in Unit Master and it appears in the right inventory view automatically.
 6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
 7. **Payment Management** — Payment Schedule, Receipts (📄 downloadable PDF receipts), **Outstanding Amount (fully auto-calculated — no manual entry)**, Demand Letters, Collection Tracking
-8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger, Profit & Loss, Balance Sheet, GST Reports
-9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Contractor Bills, Work Orders, Progress Tracking
-10. **Procurement & Materials** — Vendor Management, Purchase Orders, Material Inward, Material Consumption, Stock Register
+8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger (each now with a Firm + cascading Project field so every transaction can be tied to a project), Sale Amount, Capital Amount, Loan Amount, an auto-calculated **Sale, Capital & Loan Summary** (all three combined, firm-wise), Profit & Loss, Balance Sheet, GST Reports
+9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Contractor Bills, Contractor Payments (record each payment separately, on its own date), Work Orders (now with an Amount field), Progress Tracking, and an auto-calculated **Contractor Paid Bill & Balance** summary
+10. **Procurement & Materials** — Vendor Management, Purchase Orders, Material Payments (record each payment separately, on its own date), Material Inward, Material Consumption, Stock Register, and an auto-calculated **Material Bill Paid & Balance** summary
 11. **HR & Payroll** — Employee Master, Attendance, Salary Processing, Leave Management
 12. **Labour Management** — Labour Attendance, Labour Payments, Contractor Labour Tracking
 13. **RERA Management** — Project Registration, RERA Documents, Compliance Tracker

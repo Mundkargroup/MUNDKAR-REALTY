@@ -281,6 +281,8 @@ const NAV = [
 
   { id:"accounting", label:"Accounting & Finance", icon:"◈", kind:"group", sections:[
     { id:"cashbook", label:"Cash Book", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("date","Date","date",{required:true}),
       f("particulars","Particulars","text",{required:true}),
       f("voucherNo","Voucher No.","text"),
@@ -289,6 +291,8 @@ const NAV = [
       f("balance","Balance (₹)","number"),
     ]},
     { id:"bankbook", label:"Bank Book", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("date","Date","date",{required:true}),
       f("bankName","Bank Name","text"),
       f("particulars","Particulars","text",{required:true}),
@@ -298,6 +302,8 @@ const NAV = [
       f("balance","Balance (₹)","number"),
     ]},
     { id:"journal", label:"Journal Entries", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("date","Date","date",{required:true}),
       f("entryNo","Entry No.","text",{required:true}),
       f("accountDebit","Account Debited","text"),
@@ -306,6 +312,8 @@ const NAV = [
       f("narration","Narration","textarea"),
     ]},
     { id:"ledger", label:"Ledger", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("date","Date","date",{required:true}),
       f("accountName","Account Name","text",{required:true}),
       f("particulars","Particulars","text"),
@@ -313,7 +321,37 @@ const NAV = [
       f("credit","Credit (₹)","number"),
       f("balance","Balance (₹)","number"),
     ]},
+    { id:"sales", label:"Sale Amount", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
+      f("date","Date","date",{required:true}),
+      f("customerName","Customer / Party Name","text"),
+      f("invoiceNo","Invoice / Reference No.","text"),
+      f("saleAmount","Sale Amount (₹)","number",{required:true}),
+      f("remarks","Remarks","textarea"),
+    ]},
+    { id:"capital", label:"Capital Amount", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
+      f("date","Date","date",{required:true}),
+      f("partnerName","Partner / Owner Name","text"),
+      f("capitalType","Capital Type","select",{options:["Self Capital","Equity Infusion","Investor Funds","Withdrawal"]}),
+      f("capitalAmount","Amount (₹)","number",{required:true}),
+      f("remarks","Remarks","textarea"),
+    ]},
+    { id:"loan", label:"Loan Amount", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
+      f("date","Date","date",{required:true}),
+      f("lenderName","Lender / Bank Name","text"),
+      f("loanType","Loan Type","select",{options:["Bank Loan","Investor Loan","Private Loan","Other"]}),
+      f("loanAmount","Loan Amount (₹)","number",{required:true}),
+      f("interestRate","Interest Rate (% p.a.)","number"),
+      f("remarks","Remarks","textarea"),
+    ]},
     { id:"pnl", label:"Profit & Loss", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("period","Period","text",{required:true, placeholder:"e.g. FY 2026-27 / Q1"}),
       f("income","Total Income (₹)","number"),
       f("expense","Total Expense (₹)","number"),
@@ -321,6 +359,8 @@ const NAV = [
       f("remarks","Remarks","textarea"),
     ]},
     { id:"balancesheet", label:"Balance Sheet", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("period","As on Date / Period","text",{required:true}),
       f("assets","Total Assets (₹)","number"),
       f("liabilities","Total Liabilities (₹)","number"),
@@ -328,6 +368,8 @@ const NAV = [
       f("remarks","Remarks","textarea"),
     ]},
     { id:"gst", label:"GST Reports", fields:[
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("period","Return Period","text",{required:true, placeholder:"e.g. Jul 2026"}),
       f("gstin","GSTIN","text"),
       f("outputGst","Output GST (₹)","number"),
@@ -335,6 +377,7 @@ const NAV = [
       f("netGst","Net GST Payable (₹)","number"),
       f("filingStatus","Filing Status","select",{options:["Not Filed","Filed","Late Filed"]}),
     ]},
+    { id:"fundsummary", label:"Sale, Capital & Loan Summary", kind:"computed", computedType:"fundSummary" },
   ]},
 
   { id:"construction", label:"Construction Management", icon:"◈", kind:"group", sections:[
@@ -362,11 +405,19 @@ const NAV = [
       f("amount","Amount (₹)","number"),
       f("status","Status","select",{options:["Pending","Verified","Approved","Paid"]}),
     ]},
+    { id:"contractorpayments", label:"Contractor Payments", fields:[
+      f("billRef","Contractor Bill","select-ref",{ref:"construction__contractorbills", refLabel:["billNo","contractorName"], required:true}),
+      f("date","Payment Date","date",{required:true}),
+      f("amount","Amount Paid (₹)","number",{required:true}),
+      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
+      f("remarks","Remarks","textarea"),
+    ]},
     { id:"workorders", label:"Work Orders", fields:[
       f("workOrderNo","Work Order No.","text",{required:true}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("contractorName","Contractor Name","text"),
       f("scope","Scope of Work","textarea"),
+      f("amount","Work Order Amount (₹)","number"),
       f("startDate","Start Date","date"),
       f("endDate","End Date","date"),
       f("status","Status","select",{options:["Issued","In Progress","Completed","Terminated"]}),
@@ -379,6 +430,7 @@ const NAV = [
       f("percentComplete","% Complete","number"),
       f("status","Status","select",{options:["Not Started","In Progress","Completed","Delayed"]}),
     ]},
+    { id:"contractorbalance", label:"Contractor Paid Bill & Balance", kind:"computed", computedType:"contractorPayments" },
   ]},
 
   { id:"procurement", label:"Procurement & Materials", icon:"◈", kind:"group", sections:[
@@ -399,6 +451,13 @@ const NAV = [
       f("items","Items","textarea"),
       f("totalAmount","Total Amount (₹)","number"),
       f("status","Status","select",{options:["Draft","Sent","Approved","Fulfilled","Cancelled"]}),
+    ]},
+    { id:"materialpayments", label:"Material Payments", fields:[
+      f("poRef","Purchase Order","select-ref",{ref:"procurement__po", refLabel:["poNo"], required:true}),
+      f("date","Payment Date","date",{required:true}),
+      f("amount","Amount Paid (₹)","number",{required:true}),
+      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
+      f("remarks","Remarks","textarea"),
     ]},
     { id:"inward", label:"Material Inward", fields:[
       f("poRef","Purchase Order","select-ref",{ref:"procurement__po", refLabel:["poNo"]}),
@@ -424,6 +483,7 @@ const NAV = [
       f("closingStock","Closing Stock","number"),
       f("unit","Unit","select",{options:QTY_UNITS}),
     ]},
+    { id:"materialbalance", label:"Material Bill Paid & Balance", kind:"computed", computedType:"materialPayments" },
   ]},
 
   { id:"hr", label:"HR & Payroll", icon:"◈", kind:"group", sections:[
@@ -647,6 +707,18 @@ function handleLiveUpdate(key){
   const INVENTORY_COMPUTED_SECTIONS = ["flat","shop","parking","availability","bookingstatus"];
   const INVENTORY_DEPENDENCIES = ["projects__unit","projects__master","projects__tower","projects__floor","booking__form"];
   if(INVENTORY_DEPENDENCIES.includes(key) && currentRoute.moduleId === "inventory" && INVENTORY_COMPUTED_SECTIONS.includes(currentRoute.sectionId)){
+    renderRoute();
+    return;
+  }
+  if(["accounting__sales","accounting__capital","accounting__loan","projects__master"].includes(key) && currentRoute.moduleId === "accounting" && currentRoute.sectionId === "fundsummary"){
+    renderRoute();
+    return;
+  }
+  if((key === "construction__contractorbills" || key === "construction__contractorpayments") && currentRoute.moduleId === "construction" && currentRoute.sectionId === "contractorbalance"){
+    renderRoute();
+    return;
+  }
+  if((key === "procurement__po" || key === "procurement__vendor" || key === "procurement__materialpayments") && currentRoute.moduleId === "procurement" && currentRoute.sectionId === "materialbalance"){
     renderRoute();
     return;
   }
@@ -1560,6 +1632,113 @@ function renderInventoryComputedView(mod, sec, computeFn, columns, hint, filenam
   draw();
 }
 
+function computeFundSummaryByFirm(){
+  const firms = getData("projects__master");
+  const sales = getData("accounting__sales");
+  const capital = getData("accounting__capital");
+  const loans = getData("accounting__loan");
+
+  return firms.map(firm=>{
+    const totalSale = sales.filter(s=>s.projectRef===firm.id).reduce((s,r)=>s+(Number(r.saleAmount)||0),0);
+    const totalCapital = capital.filter(c=>c.projectRef===firm.id).reduce((s,r)=>s+(Number(r.capitalAmount)||0),0);
+    const totalLoan = loans.filter(l=>l.projectRef===firm.id).reduce((s,r)=>s+(Number(r.loanAmount)||0),0);
+    return {
+      name: firm.projectName || "(untitled)",
+      totalSale, totalCapital, totalLoan,
+      grandTotal: totalSale + totalCapital + totalLoan,
+    };
+  }).filter(r=>r.grandTotal > 0);
+}
+
+function computeContractorPaymentRows(){
+  const bills = getData("construction__contractorbills");
+  const payments = getData("construction__contractorpayments");
+  const groups = {};
+  bills.forEach(b=>{
+    const name = b.contractorName || "(Unnamed Contractor)";
+    if(!groups[name]) groups[name] = { name, totalBilled:0, totalPaid:0 };
+    groups[name].totalBilled += Number(b.amount)||0;
+  });
+  payments.forEach(p=>{
+    const bill = bills.find(b=>b.id===p.billRef);
+    if(!bill) return;
+    const name = bill.contractorName || "(Unnamed Contractor)";
+    if(!groups[name]) groups[name] = { name, totalBilled:0, totalPaid:0 };
+    groups[name].totalPaid += Number(p.amount)||0;
+  });
+  return Object.values(groups).map(g=>({...g, balance: g.totalBilled - g.totalPaid}));
+}
+
+function computeMaterialPaymentRows(){
+  const pos = getData("procurement__po");
+  const payments = getData("procurement__materialpayments");
+  const groups = {};
+  pos.forEach(po=>{
+    const vendorName = resolveRefLabel(ref("procurement__vendor", ["vendorName"]), po.vendorRef) || "(Unnamed Vendor)";
+    if(!groups[vendorName]) groups[vendorName] = { name: vendorName, totalBilled:0, totalPaid:0 };
+    groups[vendorName].totalBilled += Number(po.totalAmount)||0;
+  });
+  payments.forEach(p=>{
+    const po = pos.find(x=>x.id===p.poRef);
+    if(!po) return;
+    const vendorName = resolveRefLabel(ref("procurement__vendor", ["vendorName"]), po.vendorRef) || "(Unnamed Vendor)";
+    if(!groups[vendorName]) groups[vendorName] = { name: vendorName, totalBilled:0, totalPaid:0 };
+    groups[vendorName].totalPaid += Number(p.amount)||0;
+  });
+  return Object.values(groups).map(g=>({...g, balance: g.totalBilled - g.totalPaid}));
+}
+
+function renderPaymentSummaryView(mod, sec, computeFn, entityLabel, hint, filename){
+  const main = document.getElementById("mainContent");
+  let html = renderSubtabs(mod, sec.id);
+  html += `<div class="card">
+    <div class="card-head"><div><h3>${esc(sec.label)}</h3><p class="hint">${esc(hint)}</p></div></div>
+    <div class="table-toolbar">
+      <input type="text" id="pay-search-${sec.id}" placeholder="Search ${esc(entityLabel.toLowerCase())}..." />
+      <button class="btn btn-outline-gold btn-sm" id="pay-export-${sec.id}" type="button">Export CSV</button>
+      <span class="table-count" id="pay-count-${sec.id}"></span>
+    </div>
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th>${esc(entityLabel)}</th><th>Total Billed</th><th>Total Paid</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody id="pay-tbody-${sec.id}"></tbody>
+    </table></div>
+  </div>`;
+  main.innerHTML = html;
+  bindSubtabs(main);
+
+  function getFilteredRows(){
+    let rows = computeFn();
+    const term = document.getElementById(`pay-search-${sec.id}`).value;
+    if(term){
+      const t = term.toLowerCase();
+      rows = rows.filter(r=>r.name.toLowerCase().includes(t));
+    }
+    return rows;
+  }
+  function draw(){
+    const rows = getFilteredRows();
+    document.getElementById(`pay-count-${sec.id}`).textContent = `${rows.length} ${entityLabel.toLowerCase()}${rows.length===1?"":"s"}`;
+    const tbody = document.getElementById(`pay-tbody-${sec.id}`);
+    tbody.innerHTML = rows.length ? rows.map(r=>{
+      const cleared = r.balance <= 0;
+      return `<tr>
+        <td>${esc(r.name)}</td>
+        <td>${fmtMoney(r.totalBilled)}</td>
+        <td>${fmtMoney(r.totalPaid)}</td>
+        <td><strong>${fmtMoney(r.balance)}</strong></td>
+        <td><span class="badge ${cleared?'badge-success':'badge-warning'}">${cleared?'Cleared':'Balance Due'}</span></td>
+      </tr>`;
+    }).join("") : `<tr class="table-empty-row"><td colspan="5">No data yet — add bills to see paid/balance amounts here automatically.</td></tr>`;
+  }
+  document.getElementById(`pay-search-${sec.id}`).addEventListener("input", draw);
+  document.getElementById(`pay-export-${sec.id}`).addEventListener("click", ()=>{
+    const rows = getFilteredRows();
+    if(!rows.length){ toast("No data to export yet","error"); return; }
+    downloadCSV(filename, [entityLabel,"Total Billed","Total Paid","Balance"], rows.map(r=>[r.name, r.totalBilled, r.totalPaid, r.balance]));
+  });
+  draw();
+}
+
 function computeOutstandingRows(){
   const bookings = getData("booking__form");
   const receipts = getData("payments__receipts");
@@ -1705,6 +1884,59 @@ function computeBudgetSummaryRows(){
 function renderComputedSection(mod, sec){
   const main = document.getElementById("mainContent");
   let html = renderSubtabs(mod, sec.id);
+
+  if(sec.computedType === "fundSummary"){
+    const rows = computeFundSummaryByFirm();
+    const main = document.getElementById("mainContent");
+    let html = renderSubtabs(mod, sec.id);
+    html += `<div class="card">
+      <div class="card-head"><div>
+        <h3>Sale, Capital &amp; Loan Summary</h3>
+        <p class="hint">A combined, firm-wise view of every money-in source — Sale Amount, Capital Amount, and Loan Amount, added under their own tabs above. Nothing to enter here; this just totals them together automatically.</p>
+      </div></div>
+      <div class="table-toolbar">
+        <span class="table-count">${rows.length} firm${rows.length===1?"":"s"}</span>
+        <button class="btn btn-outline-gold btn-sm" id="fundsummary-export" type="button" style="margin-left:auto;">Export CSV</button>
+      </div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Firm</th><th>Total Sale Amount</th><th>Total Capital Amount</th><th>Total Loan Amount</th><th>Grand Total</th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map(r=>`<tr>
+            <td>${esc(r.name)}</td>
+            <td>${fmtMoney(r.totalSale)}</td>
+            <td>${fmtMoney(r.totalCapital)}</td>
+            <td>${fmtMoney(r.totalLoan)}</td>
+            <td><strong>${fmtMoney(r.grandTotal)}</strong></td>
+          </tr>`).join("") : `<tr class="table-empty-row"><td colspan="5">No data yet. Add entries under Sale Amount, Capital Amount, or Loan Amount to see the combined summary here.</td></tr>`}
+        </tbody>
+      </table></div>
+    </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+    const expBtn = document.getElementById("fundsummary-export");
+    if(expBtn){
+      expBtn.addEventListener("click", ()=>{
+        if(!rows.length){ toast("No data to export yet","error"); return; }
+        downloadCSV("sale_capital_loan_summary.csv",
+          ["Firm","Total Sale Amount","Total Capital Amount","Total Loan Amount","Grand Total"],
+          rows.map(r=>[r.name, r.totalSale, r.totalCapital, r.totalLoan, r.grandTotal]));
+      });
+    }
+    return;
+  }
+
+  if(sec.computedType === "contractorPayments"){
+    renderPaymentSummaryView(mod, sec, computeContractorPaymentRows, "Contractor",
+      "Automatically totals every Contractor Bill and every dated entry under Contractor Payments, by contractor — Total Billed, Total Paid (across all payment dates), and the remaining Balance.",
+      "contractor_payments.csv");
+    return;
+  }
+  if(sec.computedType === "materialPayments"){
+    renderPaymentSummaryView(mod, sec, computeMaterialPaymentRows, "Vendor",
+      "Automatically totals every Purchase Order and every dated entry under Material Payments, by vendor — Total Billed, Total Paid (across all payment dates), and the remaining Balance.",
+      "material_payments.csv");
+    return;
+  }
 
   if(sec.computedType === "flatInventory"){
     renderInventoryComputedView(mod, sec, computeFlatInventoryRows, [
