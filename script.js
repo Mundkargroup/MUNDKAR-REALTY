@@ -759,6 +759,28 @@ async function loadAppSettings(){
     if(!Object.keys(appSettings.permissions).length){
       appSettings.permissions = buildDefaultPermissions(appSettings.roles);
       await saveAppSettings();
+    } else {
+      // If permissions were customized and saved BEFORE a new module (like
+      // "Administration") existed, that module would be missing from every
+      // role's saved list and silently disappear from their sidebar. Backfill
+      // any newly added module into every role's allowed list by default —
+      // the Chairman/Owner can still turn it off later under Permissions.
+      const allModuleIds = NAV.filter(n=>n.id!=="dashboard").map(n=>n.id);
+      let changed = false;
+      appSettings.roles.forEach(role=>{
+        if(!appSettings.permissions[role]){
+          appSettings.permissions[role] = allModuleIds.slice();
+          changed = true;
+        } else {
+          allModuleIds.forEach(mid=>{
+            if(!appSettings.permissions[role].includes(mid)){
+              appSettings.permissions[role].push(mid);
+              changed = true;
+            }
+          });
+        }
+      });
+      if(changed) await saveAppSettings();
     }
   } else {
     appSettings.permissions = buildDefaultPermissions(appSettings.roles);
