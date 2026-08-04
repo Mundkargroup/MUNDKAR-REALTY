@@ -397,31 +397,6 @@ const NAV = [
       f("description","Description","textarea"),
       f("reportedBy","Reported By","text"),
     ]},
-    { id:"contractorbills", label:"Contractor Bills", fields:[
-      f("contractorName","Contractor Name","text",{required:true}),
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("billNo","Bill No.","text",{required:true}),
-      f("billDate","Bill Date","date"),
-      f("amount","Amount (₹)","number"),
-      f("status","Status","select",{options:["Pending","Verified","Approved","Paid"]}),
-    ]},
-    { id:"contractorpayments", label:"Contractor Payments", fields:[
-      f("billRef","Contractor Bill","select-ref",{ref:"construction__contractorbills", refLabel:["billNo","contractorName"], required:true}),
-      f("date","Payment Date","date",{required:true}),
-      f("amount","Amount Paid (₹)","number",{required:true}),
-      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
-      f("remarks","Remarks","textarea"),
-    ]},
-    { id:"workorders", label:"Work Orders", fields:[
-      f("workOrderNo","Work Order No.","text",{required:true}),
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("contractorName","Contractor Name","text"),
-      f("scope","Scope of Work","textarea"),
-      f("amount","Work Order Amount (₹)","number"),
-      f("startDate","Start Date","date"),
-      f("endDate","End Date","date"),
-      f("status","Status","select",{options:["Issued","In Progress","Completed","Terminated"]}),
-    ]},
     { id:"progress", label:"Progress Tracking", fields:[
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("milestone","Milestone","text",{required:true}),
@@ -430,19 +405,9 @@ const NAV = [
       f("percentComplete","% Complete","number"),
       f("status","Status","select",{options:["Not Started","In Progress","Completed","Delayed"]}),
     ]},
-    { id:"contractorbalance", label:"Contractor Paid Bill & Balance", kind:"computed", computedType:"contractorPayments" },
   ]},
 
   { id:"procurement", label:"Procurement & Materials", icon:"◈", kind:"group", sections:[
-    { id:"vendor", label:"Vendor Management", fields:[
-      f("vendorName","Vendor Name","text",{required:true}),
-      f("category","Category","select",{options:["Cement","Steel","Electrical","Plumbing","Sanitary","Tiles","Paint","Hardware","Others"]}),
-      f("contactPerson","Contact Person","text"),
-      f("phone","Phone","tel"),
-      f("email","Email","email"),
-      f("gstin","GSTIN","text"),
-      f("address","Address","textarea"),
-    ]},
     { id:"po", label:"Purchase Orders", fields:[
       f("poNo","PO Number","text",{required:true}),
       f("vendorRef","Vendor","select-ref",{ref:"procurement__vendor", refLabel:["vendorName"]}),
@@ -451,13 +416,6 @@ const NAV = [
       f("items","Items","textarea"),
       f("totalAmount","Total Amount (₹)","number"),
       f("status","Status","select",{options:["Draft","Sent","Approved","Fulfilled","Cancelled"]}),
-    ]},
-    { id:"materialpayments", label:"Material Payments", fields:[
-      f("poRef","Purchase Order","select-ref",{ref:"procurement__po", refLabel:["poNo"], required:true}),
-      f("date","Payment Date","date",{required:true}),
-      f("amount","Amount Paid (₹)","number",{required:true}),
-      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
-      f("remarks","Remarks","textarea"),
     ]},
     { id:"inward", label:"Material Inward", fields:[
       f("poRef","Purchase Order","select-ref",{ref:"procurement__po", refLabel:["poNo"]}),
@@ -482,6 +440,51 @@ const NAV = [
       f("outward","Outward Qty","number"),
       f("closingStock","Closing Stock","number"),
       f("unit","Unit","select",{options:QTY_UNITS}),
+    ]},
+  ]},
+
+  { id:"administration", label:"Administration", icon:"◈", kind:"group", sections:[
+    { id:"contractorbills", label:"Contractor Bills", dataKey:"construction__contractorbills", fields:[
+      f("contractorName","Contractor Name","text",{required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("billNo","Bill No.","text",{required:true}),
+      f("billDate","Bill Date","date"),
+      f("amount","Amount (₹)","number"),
+      f("status","Status","select",{options:["Pending","Verified","Approved","Paid"]}),
+    ]},
+    { id:"contractorpayments", label:"Contractor Payments", dataKey:"construction__contractorpayments", fields:[
+      f("billRef","Contractor Bill","select-ref",{ref:"construction__contractorbills", refLabel:["billNo","contractorName"], required:true}),
+      f("date","Payment Date","date",{required:true}),
+      f("amount","Amount Paid (₹)","number",{required:true}),
+      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
+      f("remarks","Remarks","textarea"),
+    ]},
+    { id:"workorders", label:"Work Orders", dataKey:"construction__workorders", fields:[
+      f("workOrderNo","Work Order No.","text",{required:true}),
+      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
+      f("contractorName","Contractor Name","text"),
+      f("scope","Scope of Work","textarea"),
+      f("amount","Work Order Amount (₹)","number"),
+      f("startDate","Start Date","date"),
+      f("endDate","End Date","date"),
+      f("status","Status","select",{options:["Issued","In Progress","Completed","Terminated"]}),
+    ]},
+    { id:"contractorbalance", label:"Contractor Paid Bill & Balance", kind:"computed", computedType:"contractorPayments" },
+    { id:"vendor", label:"Vendor Management", dataKey:"procurement__vendor", fields:[
+      f("vendorName","Vendor Name","text",{required:true}),
+      f("category","Category","select",{options:["Cement","Steel","Electrical","Plumbing","Sanitary","Tiles","Paint","Hardware","Others"]}),
+      f("contactPerson","Contact Person","text"),
+      f("phone","Phone","tel"),
+      f("email","Email","email"),
+      f("gstin","GSTIN","text"),
+      f("address","Address","textarea"),
+    ]},
+    { id:"materialpayments", label:"Material Payments", dataKey:"procurement__materialpayments", fields:[
+      f("poRef","Purchase Order","select-ref",{ref:"procurement__po", refLabel:["poNo"], required:true}),
+      f("date","Payment Date","date",{required:true}),
+      f("amount","Amount Paid (₹)","number",{required:true}),
+      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
+      f("remarks","Remarks","textarea"),
     ]},
     { id:"materialbalance", label:"Material Bill Paid & Balance", kind:"computed", computedType:"materialPayments" },
   ]},
@@ -636,11 +639,14 @@ const NAV = [
 
 // Map every data-bearing section's Firestore collection key back to its
 // {mod, sec} config, so a live update from Firestore knows how to redraw it.
+// A section can optionally set "dataKey" to keep using an existing
+// collection even if it's been moved to a different sidebar module later —
+// this preserves already-saved data instead of orphaning it.
 NAV.forEach(mod=>{
   if(!mod.sections) return;
   mod.sections.forEach(sec=>{
     if(sec.fields){
-      keyMap[mod.id+"__"+sec.id] = { mod, sec };
+      keyMap[sec.dataKey || (mod.id+"__"+sec.id)] = { mod, sec };
     }
   });
 });
@@ -714,11 +720,11 @@ function handleLiveUpdate(key){
     renderRoute();
     return;
   }
-  if((key === "construction__contractorbills" || key === "construction__contractorpayments") && currentRoute.moduleId === "construction" && currentRoute.sectionId === "contractorbalance"){
+  if((key === "construction__contractorbills" || key === "construction__contractorpayments") && currentRoute.moduleId === "administration" && currentRoute.sectionId === "contractorbalance"){
     renderRoute();
     return;
   }
-  if((key === "procurement__po" || key === "procurement__vendor" || key === "procurement__materialpayments") && currentRoute.moduleId === "procurement" && currentRoute.sectionId === "materialbalance"){
+  if((key === "procurement__po" || key === "procurement__vendor" || key === "procurement__materialpayments") && currentRoute.moduleId === "administration" && currentRoute.sectionId === "materialbalance"){
     renderRoute();
     return;
   }
@@ -1143,7 +1149,7 @@ function getStatusField(sec){
 }
 
 function renderGenericSection(mod, sec){
-  const key = mod.id + "__" + sec.id;
+  const key = sec.dataKey || (mod.id + "__" + sec.id);
   const main = document.getElementById("mainContent");
   const statusField = getStatusField(sec);
 

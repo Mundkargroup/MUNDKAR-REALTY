@@ -62,15 +62,16 @@ You can add custom roles any time under **Settings → User Roles**, and control
 6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
 7. **Payment Management** — Payment Schedule, Receipts (📄 downloadable PDF receipts), **Outstanding Amount (fully auto-calculated — no manual entry)**, Demand Letters, Collection Tracking
 8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger (each now with a Firm + cascading Project field so every transaction can be tied to a project), Sale Amount, Capital Amount, Loan Amount, an auto-calculated **Sale, Capital & Loan Summary** (all three combined, firm-wise), Profit & Loss, Balance Sheet, GST Reports
-9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Contractor Bills, Contractor Payments (record each payment separately, on its own date), Work Orders (now with an Amount field), Progress Tracking, and an auto-calculated **Contractor Paid Bill & Balance** summary
-10. **Procurement & Materials** — Vendor Management, Purchase Orders, Material Payments (record each payment separately, on its own date), Material Inward, Material Consumption, Stock Register, and an auto-calculated **Material Bill Paid & Balance** summary
-11. **HR & Payroll** — Employee Master, Attendance, Salary Processing, Leave Management
-12. **Labour Management** — Labour Attendance, Labour Payments, Contractor Labour Tracking
-13. **RERA Management** — Project Registration, RERA Documents, Compliance Tracker
-14. **Document Management** — Upload Documents, Search Documents, Download Documents
-15. **Budget & Cost Estimate** — Project Budget Estimate, Actual Cost Tracking (with real construction cost categories — Land, Legal/Stamp Duty, Cement, Steel/TMT, Bricks, Sand, Labour Wages, Marketing, Utilities, etc.), Sales Target / Estimate, plus three **auto-calculated** views: Sales Budget vs Actual, Budget vs Actual Summary, and a **Project Dashboard** (Total Sales, Total Collected, Total Expenses, Gross Profit, Net Cash Profit — per firm, modeled directly on the dashboard structure supplied)
-16. **Reports & Analytics** — Sales, Collection, Inventory, Construction and Financial reports — each a live, read-only, CSV-exportable view built from the modules above
-17. **Settings** — Company Settings, Team Members, User Roles, Permissions, Notification Settings (Company Settings, Team Members, User Roles and Permissions are restricted to the **Chairman / Owner** role — everyone else only sees Notification Settings here)
+9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Progress Tracking
+10. **Procurement & Materials** — Purchase Orders, Material Inward, Material Consumption, Stock Register
+11. **Administration** — Contractor Bills, Contractor Payments (record each payment separately, on its own date), Work Orders, an auto-calculated **Contractor Paid Bill & Balance** summary, Vendor Management, Material Payments (record each payment separately, on its own date), and an auto-calculated **Material Bill Paid & Balance** summary
+12. **HR & Payroll** — Employee Master, Attendance, Salary Processing, Leave Management
+13. **Labour Management** — Labour Attendance, Labour Payments, Contractor Labour Tracking
+14. **RERA Management** — Project Registration, RERA Documents, Compliance Tracker
+15. **Document Management** — Upload Documents, Search Documents, Download Documents
+16. **Budget & Cost Estimate** — Project Budget Estimate, Actual Cost Tracking (with real construction cost categories — Land, Legal/Stamp Duty, Cement, Steel/TMT, Bricks, Sand, Labour Wages, Marketing, Utilities, etc.), Sales Target / Estimate, plus three **auto-calculated** views: Sales Budget vs Actual, Budget vs Actual Summary, and a **Project Dashboard** (Total Sales, Total Collected, Total Expenses, Gross Profit, Net Cash Profit — per firm, modeled directly on the dashboard structure supplied)
+17. **Reports & Analytics** — Sales, Collection, Inventory, Construction and Financial reports — each a live, read-only, CSV-exportable view built from the modules above
+18. **Settings** — Company Settings, Team Members, User Roles, Permissions, Notification Settings (Company Settings, Team Members, User Roles and Permissions are restricted to the **Chairman / Owner** role — everyone else only sees Notification Settings here)
 
 Every data-entry module above gives you a **form to add records** and a **table to manage them**, with search, edit, delete and CSV export on every table. A few sections (Outstanding Amount, Sales Budget vs Actual, Budget vs Actual Summary) are **read-only and auto-calculated** — there's nothing to type in, the numbers work themselves out live from your other records.
 
