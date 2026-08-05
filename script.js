@@ -209,6 +209,7 @@ const NAV = [
       f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true, filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
+      f("unitTotalConsideration","Unit Total Consideration (₹)","number",{readOnlyComputed:{field:"unitRef", collection:"projects__unit", sourceField:"totalConsideration"}}),
       f("bookingDate","Booking Date","date",{required:true}),
       f("bookingAmount","Booking Amount (₹)","number"),
       f("salesExecutive","Sales Executive","text"),
@@ -716,7 +717,7 @@ function handleLiveUpdate(key){
     renderRoute();
     return;
   }
-  if(["accounting__sales","accounting__capital","accounting__loan","projects__master"].includes(key) && currentRoute.moduleId === "accounting" && currentRoute.sectionId === "fundsummary"){
+  if(["accounting__sales","accounting__capital","accounting__loan","projects__master","projects__unit"].includes(key) && currentRoute.moduleId === "accounting" && currentRoute.sectionId === "fundsummary"){
     renderRoute();
     return;
   }
@@ -1118,7 +1119,8 @@ function fieldInputHtml(field, key, value){
     inner = `<input type="file" id="${id}" data-field="${field.name}" />
       <div class="muted" style="font-size:11px;margin-top:4px;" id="${id}-existing">${value && value.name ? "Current file: "+esc(value.name) : ""}</div>`;
   } else {
-    inner = `<input type="${field.type}" id="${id}" ${req} placeholder="${esc(field.placeholder||"")}" value="${esc(field.type==='number'? (value===0?0:(value||"")) : (value||""))}" ${field.type==='number'?'step="any"':""} />`;
+    const readOnlyAttr = field.readOnlyComputed ? `readonly style="background:var(--surface-2);opacity:.75;cursor:not-allowed;"` : "";
+    inner = `<input type="${field.type}" id="${id}" ${req} ${readOnlyAttr} placeholder="${esc(field.placeholder||"")}" value="${esc(field.type==='number'? (value===0?0:(value||"")) : (value||""))}" ${field.type==='number'?'step="any"':""} />`;
   }
   return `<div class="field${field.type==='textarea'?' full':''}"><label>${esc(field.label)}${reqMark}</label>${inner}</div>`;
 }
@@ -1163,6 +1165,25 @@ function bindCascadingSelects(mod, sec, key){
     sourceEl.addEventListener("change", ()=>{
       targetEl.innerHTML = refOptionsHtml(fl, "", sourceEl.value);
     });
+  });
+}
+
+// Auto-fills read-only fields (like "Unit Total Consideration") the moment
+// the sibling dropdown they depend on (like "Unit") changes — pure display
+// convenience so the person can see the unit's full price right there in
+// the Booking Form, without needing to look it up separately.
+function bindComputedNumberFields(mod, sec, key){
+  sec.fields.forEach(fl=>{
+    if(fl.type !== "number" || !fl.readOnlyComputed) return;
+    const sourceEl = document.getElementById(`f-${key}-${fl.readOnlyComputed.field}`);
+    const targetEl = document.getElementById(`f-${key}-${fl.name}`);
+    if(!sourceEl || !targetEl) return;
+    const updateValue = ()=>{
+      const refData = getData(fl.readOnlyComputed.collection);
+      const rec = refData.find(r=>r.id === sourceEl.value);
+      targetEl.value = rec ? (rec[fl.readOnlyComputed.sourceField] || "") : "";
+    };
+    sourceEl.addEventListener("change", updateValue);
   });
 }
 
@@ -1217,6 +1238,7 @@ function renderGenericSection(mod, sec){
   bindSubtabs(main);
   bindFileInputs(mod, sec, key);
   bindCascadingSelects(mod, sec, key);
+  bindComputedNumberFields(mod, sec, key);
 
   document.getElementById(`save-${key}`).addEventListener("click", ()=> saveRecord(mod, sec, key));
   document.getElementById(`cancel-${key}`).addEventListener("click", ()=> cancelEdit(mod, sec, key));
@@ -1660,14 +1682,34 @@ function renderInventoryComputedView(mod, sec, computeFn, columns, hint, filenam
   draw();
 }
 
+// Single source of truth for "Sale" everywhere in the ERP: whenever a unit
+// in Unit Master is marked "Sold", its Total Consideration automatically
+// counts as a sale for that unit's Firm — no separate manual sale entry
+// needed. This feeds Accounting's Sale/Fund Summary, Budget's Sales Budget
+// vs Actual, and the Project Dashboard, so all three always agree.
+function computeSoldValueByFirmId(){
+  const units = getData("projects__unit");
+  const map = {};
+  units.forEach(u=>{
+    if(u.status !== "Sold") return;
+    if(!map[u.projectRef]) map[u.projectRef] = { soldCount:0, totalSoldValue:0 };
+    map[u.projectRef].soldCount += 1;
+    map[u.projectRef].totalSoldValue += Number(u.totalConsideration)||0;
+  });
+  return map;
+}
+
 function computeFundSummaryByFirm(){
   const firms = getData("projects__master");
   const sales = getData("accounting__sales");
   const capital = getData("accounting__capital");
   const loans = getData("accounting__loan");
+  const soldMap = computeSoldValueByFirmId();
 
   return firms.map(firm=>{
-    const totalSale = sales.filter(s=>s.projectRef===firm.id).reduce((s,r)=>s+(Number(r.saleAmount)||0),0);
+    const manualSale = sales.filter(s=>s.projectRef===firm.id).reduce((s,r)=>s+(Number(r.saleAmount)||0),0);
+    const soldValue = (soldMap[firm.id] && soldMap[firm.id].totalSoldValue) || 0;
+    const totalSale = manualSale + soldValue;
     const totalCapital = capital.filter(c=>c.projectRef===firm.id).reduce((s,r)=>s+(Number(r.capitalAmount)||0),0);
     const totalLoan = loans.filter(l=>l.projectRef===firm.id).reduce((s,r)=>s+(Number(r.loanAmount)||0),0);
     return {
@@ -1848,13 +1890,14 @@ function computeProjectDashboardRows(){
   const bookings = getData("booking__form");
   const receipts = getData("payments__receipts");
   const actuals = getData("budget__actual");
+  const soldMap = computeSoldValueByFirmId();
 
   return firms.map(firm=>{
     const firmUnitIds = new Set(units.filter(u=>u.projectRef===firm.id).map(u=>u.id));
     const firmBookings = bookings.filter(b=>b.projectRef===firm.id || firmUnitIds.has(b.unitRef));
     const firmBookingIds = new Set(firmBookings.map(b=>b.id));
 
-    const totalSales = firmBookings.reduce((s,b)=>s+(Number(b.bookingAmount)||0),0);
+    const totalSales = (soldMap[firm.id] && soldMap[firm.id].totalSoldValue) || 0;
     const totalCollected = receipts.filter(r=>firmBookingIds.has(r.bookingRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
     const totalExpenses = actuals.filter(a=>a.projectRef===firm.id).reduce((s,a)=>s+(Number(a.actualAmount)||0),0);
     const grossProfit = totalSales - totalExpenses;
@@ -1870,15 +1913,13 @@ function computeProjectDashboardRows(){
 function computeSalesBudgetRows(){
   const firms = getData("projects__master");
   const targets = getData("budget__salestarget");
-  const bookings = getData("booking__form");
+  const soldMap = computeSoldValueByFirmId();
 
   return firms.map(firm=>{
     const estimatedSales = targets
       .filter(t=>t.projectRef === firm.id)
       .reduce((s,t)=>s+(Number(t.estimatedSales)||0), 0);
-    const actualSales = bookings
-      .filter(b=>b.projectRef === firm.id)
-      .reduce((s,b)=>s+(Number(b.bookingAmount)||0), 0);
+    const actualSales = (soldMap[firm.id] && soldMap[firm.id].totalSoldValue) || 0;
     return {
       name: firm.projectName || "(untitled)",
       estimatedSales, actualSales,
@@ -1920,7 +1961,7 @@ function renderComputedSection(mod, sec){
     html += `<div class="card">
       <div class="card-head"><div>
         <h3>Sale, Capital &amp; Loan Summary</h3>
-        <p class="hint">A combined, firm-wise view of every money-in source — Sale Amount, Capital Amount, and Loan Amount, added under their own tabs above. Nothing to enter here; this just totals them together automatically.</p>
+        <p class="hint">A combined, firm-wise view of every money-in source — Total Sale Amount (any manual Sale Amount entries PLUS the Total Consideration of every unit marked "Sold" in Unit Master), Capital Amount, and Loan Amount. Nothing to enter here for the Sold-unit portion; mark a unit "Sold" under Projects Management → Unit Master and it counts automatically.</p>
       </div></div>
       <div class="table-toolbar">
         <span class="table-count">${rows.length} firm${rows.length===1?"":"s"}</span>
@@ -2012,7 +2053,7 @@ function renderComputedSection(mod, sec){
         <div class="card-head">
           <div>
             <h3>Project Dashboard</h3>
-            <p class="hint">A firm-wise snapshot combining Sales, Collections, and Expenses — Total Sales is the sum of all Booking amounts, Total Collected is the live sum of Receipts, and Total Expenses comes from Actual Cost Tracking. Gross Profit and Net Cash Profit are calculated automatically.</p>
+            <p class="hint">A firm-wise snapshot combining Sales, Collections, and Expenses — Total Sales is the sum of Total Consideration for every unit marked "Sold" in Unit Master, Total Collected is the live sum of Receipts, and Total Expenses comes from Actual Cost Tracking. Gross Profit and Net Cash Profit are calculated automatically.</p>
           </div>
         </div>
         ${rows.length ? rows.map(r=>`
@@ -2038,7 +2079,7 @@ function renderComputedSection(mod, sec){
       <div class="card">
         <div class="card-head"><div>
           <h3>Sales Budget vs Actual</h3>
-          <p class="hint">Estimated Sales comes from Sales Target / Estimate; Actual Sales is the live total of all Booking Form amounts for that firm.</p>
+          <p class="hint">Estimated Sales comes from Sales Target / Estimate; Actual Sales is the live total of Total Consideration for every unit marked "Sold" in Unit Master, for that firm.</p>
         </div></div>
         <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Firm</th><th>Estimated Sales</th><th>Actual Sales</th><th>Variance</th><th>% Achieved</th></tr></thead>

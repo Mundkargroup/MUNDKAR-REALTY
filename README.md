@@ -59,7 +59,7 @@ You can add custom roles any time under **Settings → User Roles**, and control
 3. **Customer CRM** — Customer Master, Customer Documents, Communication History, Customer Support
 4. **Projects Management** — Firm Master, Project Master, Wing Master, Floor Master, Unit Master (Unit Master now captures **Total Consideration (₹)** instead of a per-sq.ft rate)
 5. **Inventory Management** — Flat Inventory, Shop Inventory, Parking Inventory, Availability Status, and Booking Status — all five are now **read-only, auto-synced views** pulled live from Projects Management → Unit Master. There's nothing to type here; add or update a unit once in Unit Master and it appears in the right inventory view automatically.
-6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
+6. **Booking Management** — Booking Form (📄 downloadable, logo-branded PDF, now shows the Unit's Total Consideration alongside the Booking Amount), **Allotment Letter** (📄 downloadable PDF, ready for the client to sign), Unit Allocation, Booking Approval, Agreement Tracking
 7. **Payment Management** — Payment Schedule, Receipts (📄 downloadable PDF receipts), **Outstanding Amount (fully auto-calculated — no manual entry)**, Demand Letters, Collection Tracking
 8. **Accounting & Finance** — Cash Book, Bank Book, Journal Entries, Ledger (each now with a Firm + cascading Project field so every transaction can be tied to a project), Sale Amount, Capital Amount, Loan Amount, an auto-calculated **Sale, Capital & Loan Summary** (all three combined, firm-wise), Profit & Loss, Balance Sheet, GST Reports
 9. **Construction Management** — DPR (Daily Progress Report), Site Updates, Progress Tracking
@@ -83,6 +83,16 @@ Three places generate a ready-to-print, logo-branded PDF via a **📄 PDF** butt
 - **Payment Receipts / Vouchers** (Payment Management) — Client Details (auto-pulled from the linked Booking), Property Details, and Payment Details (receipt no., date, mode, received by), with the amount received highlighted and a signature line.
 
 The header shows your company name and, if filled in under **Settings → Company Settings**, your address/phone/email/GSTIN as a proper letterhead — no generic tagline. These PDFs are generated entirely in your browser (via the jsPDF library, loaded from a CDN — an internet connection is needed the moment you click "PDF") and download straight to your device; no data is sent anywhere else to create them.
+
+### "Sold" units automatically count as Sale — everywhere
+
+Mark a unit's Status as **"Sold"** under Projects Management → Unit Master, and its **Total Consideration** amount automatically flows into every Sale-related figure across the ERP — no separate manual entry needed anywhere:
+- **Booking Form** shows the linked unit's Total Consideration right next to the Booking Amount, so it's clear what the unit's full price is versus what's been collected so far as a booking.
+- **Accounting & Finance → Sale, Capital & Loan Summary** — the Total Sale Amount column combines any manual Sale Amount entries with the Total Consideration of every Sold unit for that firm.
+- **Budget & Cost Estimate → Sales Budget vs Actual** — "Actual Sales" is the live total of Sold units' Total Consideration for that firm, compared against your Sales Target.
+- **Budget & Cost Estimate → Project Dashboard** — "Total Sales" uses the same Sold-unit total, so Gross Profit stays consistent with the rest of the system.
+
+This means Unit Master is the single source of truth for Sale value — updating a unit's Total Consideration or its Status updates every one of these views automatically and immediately.
 
 ### Firm → Project → Wing → Floor → Unit hierarchy
 
