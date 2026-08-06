@@ -106,12 +106,13 @@ const NAV = [
       f("remarks","Remarks","textarea"),
     ]},
     { id:"conversion", label:"Lead Conversion", fields:[
-      f("leadRef","Lead","select-ref",{ref:"leads__newlead", refLabel:["leadName","phone"], required:true}),
+      f("leadRef","Lead","select-ref",{ref:"leads__newlead", refLabel:["leadName","phone"], required:true,
+        autoFillTargets:[ {targetField:"customerName", sourceField:"leadName"} ]}),
       f("customerName","Customer Name","text",{required:true}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("conversionDate","Conversion Date","date"),
-      f("bookingAmount","Booking Amount (₹)","number"),
+      f("bookingAmount","Booking Amount (₹)","number",{suggestFrom:{field:"unitRef", collection:"projects__unit", sourceField:"totalConsideration"}}),
     ]},
   ]},
 
@@ -206,21 +207,23 @@ const NAV = [
 
   { id:"booking", label:"Booking Management", icon:"◈", kind:"group", sections:[
     { id:"form", label:"Booking Form", pdfKind:"booking", fields:[
-      f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true}),
+      f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true,
+        autoFillTargets:[ {targetField:"projectRef", sourceField:"projectRef"}, {targetField:"unitRef", sourceField:"unitRef"} ]}),
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true, filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("unitTotalConsideration","Unit Total Consideration (₹)","number",{readOnlyComputed:{field:"unitRef", collection:"projects__unit", sourceField:"totalConsideration"}}),
       f("bookingDate","Booking Date","date",{required:true}),
-      f("bookingAmount","Booking Amount (₹)","number"),
+      f("bookingAmount","Booking Amount (₹)","number",{suggestFrom:{field:"unitRef", collection:"projects__unit", sourceField:"totalConsideration"}}),
       f("salesExecutive","Sales Executive","text"),
       f("paymentPlan","Payment Plan","select",{options:["Down Payment","Construction Linked","Time Linked","Subvention"]}),
     ]},
     { id:"allotment", label:"Allotment Letter", pdfKind:"allotment", fields:[
-      f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true}),
+      f("bookingRef","Booking","select-ref",{ref:"booking__form", refLabel:["bookingDate","bookingAmount"], required:true,
+        autoFillTargets:[ {targetField:"customerRef", sourceField:"customerRef"}, {targetField:"unitRef", sourceField:"unitRef"} ]}),
       f("customerRef","Customer","select-ref",{ref:"customers__master", refLabel:["customerName","phone"], required:true}),
       f("unitRef","Unit","select-ref",{ref:"projects__unit", refLabel:["unitNo","unitType"], required:true}),
       f("letterDate","Letter Date","date",{required:true}),
-      f("allotmentAmount","Allotment / Consideration Amount (₹)","number"),
+      f("allotmentAmount","Allotment / Consideration Amount (₹)","number",{suggestFrom:{field:"unitRef", collection:"projects__unit", sourceField:"totalConsideration"}}),
       f("terms","Terms & Conditions (optional)","textarea"),
     ]},
     { id:"allocation", label:"Unit Allocation", fields:[
@@ -1185,10 +1188,85 @@ function bindComputedNumberFields(mod, sec, key){
     };
     sourceEl.addEventListener("change", updateValue);
   });
+  // Suggest fields: a plain editable number that pre-fills once (only if
+  // still empty) from a related record, e.g. Booking Amount suggested from
+  // the selected Unit's Total Consideration — the person can still type
+  // their own number over it.
+  sec.fields.forEach(fl=>{
+    if(fl.type !== "number" || !fl.suggestFrom) return;
+    const sourceEl = document.getElementById(`f-${key}-${fl.suggestFrom.field}`);
+    const targetEl = document.getElementById(`f-${key}-${fl.name}`);
+    if(!sourceEl || !targetEl) return;
+    sourceEl.addEventListener("change", ()=>{
+      if(targetEl.value) return; // don't overwrite something already typed
+      const refData = getData(fl.suggestFrom.collection);
+      const rec = refData.find(r=>r.id === sourceEl.value);
+      if(rec && rec[fl.suggestFrom.sourceField]){
+        targetEl.value = rec[fl.suggestFrom.sourceField];
+      }
+    });
+  });
+}
+
+// Auto-fills related dropdowns/text fields once a "source" selection is
+// made, using details already captured elsewhere — e.g. picking a Customer
+// in the Booking Form automatically fills in the Firm and Unit that were
+// already linked to that customer under Customer Master, so nothing needs
+// to be typed twice. Cascading (Firm→Project→Unit) filters are refreshed in
+// the right order so the final selected value is always valid.
+function bindAutoFillSelects(mod, sec, key){
+  sec.fields.forEach(sourceField=>{
+    if(sourceField.type !== "select-ref" || !sourceField.autoFillTargets) return;
+    const sourceEl = document.getElementById(`f-${key}-${sourceField.name}`);
+    if(!sourceEl) return;
+    sourceEl.addEventListener("change", ()=>{
+      const refData = getData(sourceField.ref);
+      const rec = refData.find(r=>r.id === sourceEl.value);
+      if(!rec) return;
+      sourceField.autoFillTargets.forEach(t=>{
+        const val = rec[t.sourceField];
+        if(!val) return;
+        const targetField = sec.fields.find(f=>f.name === t.targetField);
+        const targetEl = document.getElementById(`f-${key}-${t.targetField}`);
+        if(!targetField || !targetEl) return;
+        if(targetField.type === "select-ref"){
+          targetEl.value = val;
+          targetEl.dispatchEvent(new Event("change")); // refresh any cascade depending on this field
+        } else if(!targetEl.value){
+          targetEl.value = val; // text/number fields: only fill if still empty
+        }
+      });
+    });
+  });
 }
 
 function getStatusField(sec){
   return sec.fields.find(fl=>fl.name === "status" && fl.type === "select");
+}
+
+// When picking a record that already "knows" other useful info (e.g. a
+// Customer that's already linked to a Firm and Unit, or a Booking that's
+// already linked to a Customer and Unit), automatically fill in those
+// sibling dropdowns too — so the same information never has to be
+// re-selected by hand once it's been entered anywhere in the ERP.
+function bindLinkedAutoFill(mod, sec, key){
+  sec.fields.forEach(fl=>{
+    if(fl.type !== "select-ref" || !fl.autoFillSiblings) return;
+    const sourceEl = document.getElementById(`f-${key}-${fl.name}`);
+    if(!sourceEl) return;
+    sourceEl.addEventListener("change", ()=>{
+      const refData = getData(fl.ref);
+      const rec = refData.find(r=>r.id === sourceEl.value);
+      if(!rec) return;
+      fl.autoFillSiblings.forEach(link=>{
+        const targetEl = document.getElementById(`f-${key}-${link.targetField}`);
+        const val = rec[link.sourceField];
+        if(!targetEl || val === undefined || val === null || val === "") return;
+        targetEl.value = val;
+        targetEl.dispatchEvent(new Event("change"));
+      });
+    });
+  });
 }
 
 function renderGenericSection(mod, sec){
@@ -1239,6 +1317,7 @@ function renderGenericSection(mod, sec){
   bindFileInputs(mod, sec, key);
   bindCascadingSelects(mod, sec, key);
   bindComputedNumberFields(mod, sec, key);
+  bindAutoFillSelects(mod, sec, key);
 
   document.getElementById(`save-${key}`).addEventListener("click", ()=> saveRecord(mod, sec, key));
   document.getElementById(`cancel-${key}`).addEventListener("click", ()=> cancelEdit(mod, sec, key));

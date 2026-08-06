@@ -84,6 +84,15 @@ Three places generate a ready-to-print, logo-branded PDF via a **📄 PDF** butt
 
 The header shows your company name and, if filled in under **Settings → Company Settings**, your address/phone/email/GSTIN as a proper letterhead — no generic tagline. These PDFs are generated entirely in your browser (via the jsPDF library, loaded from a CDN — an internet connection is needed the moment you click "PDF") and download straight to your device; no data is sent anywhere else to create them.
 
+### Details you've already entered fill themselves in
+
+Several forms now auto-fill related fields the moment you pick something already linked elsewhere, so nothing needs typing twice:
+- **Booking Form** — pick a **Customer**, and if that customer already has a Firm + Unit set under Customer Master, both fill in automatically. The **Unit Total Consideration** also appears automatically once a Unit is selected, and the **Booking Amount** field is pre-filled with it as a starting suggestion (still fully editable, since a booking amount is often a partial payment).
+- **Allotment Letter** — pick a **Booking**, and the Customer, Unit, and a suggested Allotment Amount all fill in automatically from that booking.
+- **Lead Conversion** — pick a **Lead**, and the Customer Name fills in automatically from that lead's name.
+
+Auto-filled dropdowns only fill in a target field if it's still empty — so if you've already picked something different on purpose, it's never overwritten. Editing an existing record also never triggers auto-fill, so your saved data is never silently changed.
+
 ### "Sold" units automatically count as Sale — everywhere
 
 Mark a unit's Status as **"Sold"** under Projects Management → Unit Master, and its **Total Consideration** amount automatically flows into every Sale-related figure across the ERP — no separate manual entry needed anywhere:
