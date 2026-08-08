@@ -325,13 +325,13 @@ const NAV = [
       f("credit","Credit (₹)","number"),
       f("balance","Balance (₹)","number"),
     ]},
-    { id:"sales", label:"Sale Amount", fields:[
+    { id:"sales", label:"Other Sale Amount", fields:[
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"], required:true}),
       f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
       f("date","Date","date",{required:true}),
       f("customerName","Customer / Party Name","text"),
       f("invoiceNo","Invoice / Reference No.","text"),
-      f("saleAmount","Sale Amount (₹)","number",{required:true}),
+      f("saleAmount","Other Sale Amount (₹)","number",{required:true}),
       f("remarks","Remarks","textarea"),
     ]},
     { id:"capital", label:"Capital Amount", fields:[
@@ -353,24 +353,15 @@ const NAV = [
       f("interestRate","Interest Rate (% p.a.)","number"),
       f("remarks","Remarks","textarea"),
     ]},
-    { id:"pnl", label:"Profit & Loss", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
-      f("period","Period","text",{required:true, placeholder:"e.g. FY 2026-27 / Q1"}),
-      f("income","Total Income (₹)","number"),
-      f("expense","Total Expense (₹)","number"),
-      f("netProfit","Net Profit / Loss (₹)","number"),
+    { id:"loanrepayment", label:"Loan Repayment", fields:[
+      f("loanRef","Loan","select-ref",{ref:"accounting__loan", refLabel:["lenderName","loanAmount"], required:true}),
+      f("date","Repayment Date","date",{required:true}),
+      f("amount","Amount Repaid (₹)","number",{required:true}),
+      f("mode","Payment Mode","select",{options:PAYMENT_MODE}),
       f("remarks","Remarks","textarea"),
     ]},
-    { id:"balancesheet", label:"Balance Sheet", fields:[
-      f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
-      f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
-      f("period","As on Date / Period","text",{required:true}),
-      f("assets","Total Assets (₹)","number"),
-      f("liabilities","Total Liabilities (₹)","number"),
-      f("equity","Owner's Equity (₹)","number"),
-      f("remarks","Remarks","textarea"),
-    ]},
+    { id:"pnl", label:"Profit & Loss", kind:"computed", computedType:"profitLoss" },
+    { id:"balancesheet", label:"Balance Sheet", kind:"computed", computedType:"balanceSheet" },
     { id:"gst", label:"GST Reports", fields:[
       f("projectRef","Firm","select-ref",{ref:"projects__master", refLabel:["projectName"]}),
       f("towerRef","Project","select-ref",{ref:"projects__tower", refLabel:["towerName"], filterBy:{field:"projectRef", match:"projectRef", parentLabel:"Firm"}}),
@@ -721,6 +712,15 @@ function handleLiveUpdate(key){
     return;
   }
   if(["accounting__sales","accounting__capital","accounting__loan","projects__master","projects__unit"].includes(key) && currentRoute.moduleId === "accounting" && currentRoute.sectionId === "fundsummary"){
+    renderRoute();
+    return;
+  }
+  const PNL_BS_DEPENDENCIES = [
+    "projects__master","projects__unit","budget__actual","construction__contractorbills","construction__workorders",
+    "procurement__po","accounting__sales","payments__receipts","booking__form","accounting__capital","accounting__loan",
+    "accounting__loanrepayment","construction__contractorpayments","procurement__materialpayments",
+  ];
+  if(PNL_BS_DEPENDENCIES.includes(key) && currentRoute.moduleId === "accounting" && (currentRoute.sectionId === "pnl" || currentRoute.sectionId === "balancesheet")){
     renderRoute();
     return;
   }
@@ -1778,42 +1778,76 @@ function computeSoldValueByFirmId(){
   return map;
 }
 
-function computeFundSummaryByFirm(){
-  const firms = getData("projects__master");
-  const sales = getData("accounting__sales");
-  const capital = getData("accounting__capital");
-  const loans = getData("accounting__loan");
+// Single source of truth for "Total Sale" per firm — combines every Sold
+// unit's Total Consideration with any "Other Sale Amount" entries (for sales
+// not captured by marking a unit Sold, e.g. corpus fund, extra charges).
+// Every Sale-related view in the ERP (Fund Summary, Sales Budget vs Actual,
+// Project Dashboard, Profit & Loss) reads from this one function.
+function computeTotalSaleByFirmId(){
   const soldMap = computeSoldValueByFirmId();
-
-  return firms.map(firm=>{
-    const manualSale = sales.filter(s=>s.projectRef===firm.id).reduce((s,r)=>s+(Number(r.saleAmount)||0),0);
-    const soldValue = (soldMap[firm.id] && soldMap[firm.id].totalSoldValue) || 0;
-    const totalSale = manualSale + soldValue;
-    const totalCapital = capital.filter(c=>c.projectRef===firm.id).reduce((s,r)=>s+(Number(r.capitalAmount)||0),0);
-    const totalLoan = loans.filter(l=>l.projectRef===firm.id).reduce((s,r)=>s+(Number(r.loanAmount)||0),0);
-    return {
-      name: firm.projectName || "(untitled)",
-      totalSale, totalCapital, totalLoan,
-      grandTotal: totalSale + totalCapital + totalLoan,
-    };
-  }).filter(r=>r.grandTotal > 0);
+  const otherSales = getData("accounting__sales");
+  const map = {};
+  Object.keys(soldMap).forEach(fid=>{ map[fid] = soldMap[fid].totalSoldValue; });
+  otherSales.forEach(s=>{
+    if(!s.projectRef) return;
+    map[s.projectRef] = (map[s.projectRef]||0) + (Number(s.saleAmount)||0);
+  });
+  return map;
 }
 
+function computeFundSummaryByFirm(){
+  const firms = getData("projects__master");
+  const capital = getData("accounting__capital");
+  const loans = getData("accounting__loan");
+  const loanRepayments = getData("accounting__loanrepayment");
+  const totalSaleMap = computeTotalSaleByFirmId();
+
+  return firms.map(firm=>{
+    const totalSale = totalSaleMap[firm.id] || 0;
+
+    // Withdrawals reduce the net capital available — every other capital
+    // type adds to it.
+    const totalCapital = capital.filter(c=>c.projectRef===firm.id).reduce((s,r)=>{
+      const amt = Number(r.capitalAmount)||0;
+      return s + (r.capitalType === "Withdrawal" ? -amt : amt);
+    }, 0);
+
+    const loanTaken = loans.filter(l=>l.projectRef===firm.id).reduce((s,r)=>s+(Number(r.loanAmount)||0),0);
+    const firmLoanIds = new Set(loans.filter(l=>l.projectRef===firm.id).map(l=>l.id));
+    const loanRepaid = loanRepayments.filter(r=>firmLoanIds.has(r.loanRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
+    const loanOutstanding = loanTaken - loanRepaid;
+
+    return {
+      name: firm.projectName || "(untitled)",
+      totalSale, totalCapital, loanTaken, loanRepaid, loanOutstanding,
+      grandTotal: totalSale + totalCapital + loanOutstanding,
+    };
+  }).filter(r=>r.grandTotal !== 0 || r.totalSale || r.totalCapital || r.loanTaken);
+}
+
+// Contractor balance grouped by CONTRACTOR NAME (for the Administration
+// module's own "Contractor Paid Bill & Balance" list) — Total Billed now
+// includes both Contractor Bills and Work Order amounts for that contractor,
+// since a Work Order is also a committed/contracted amount.
 function computeContractorPaymentRows(){
   const bills = getData("construction__contractorbills");
   const payments = getData("construction__contractorpayments");
+  const workOrders = getData("construction__workorders");
   const groups = {};
-  bills.forEach(b=>{
-    const name = b.contractorName || "(Unnamed Contractor)";
+  const ensure = (name)=>{
     if(!groups[name]) groups[name] = { name, totalBilled:0, totalPaid:0 };
-    groups[name].totalBilled += Number(b.amount)||0;
+    return groups[name];
+  };
+  bills.forEach(b=>{
+    ensure(b.contractorName || "(Unnamed Contractor)").totalBilled += Number(b.amount)||0;
+  });
+  workOrders.forEach(w=>{
+    ensure(w.contractorName || "(Unnamed Contractor)").totalBilled += Number(w.amount)||0;
   });
   payments.forEach(p=>{
     const bill = bills.find(b=>b.id===p.billRef);
     if(!bill) return;
-    const name = bill.contractorName || "(Unnamed Contractor)";
-    if(!groups[name]) groups[name] = { name, totalBilled:0, totalPaid:0 };
-    groups[name].totalPaid += Number(p.amount)||0;
+    ensure(bill.contractorName || "(Unnamed Contractor)").totalPaid += Number(p.amount)||0;
   });
   return Object.values(groups).map(g=>({...g, balance: g.totalBilled - g.totalPaid}));
 }
@@ -1835,6 +1869,116 @@ function computeMaterialPaymentRows(){
     groups[vendorName].totalPaid += Number(p.amount)||0;
   });
   return Object.values(groups).map(g=>({...g, balance: g.totalBilled - g.totalPaid}));
+}
+
+// Firm-grouped versions of the two balances above (Contractor / Material),
+// used to work out Liabilities on the auto-computed Balance Sheet — same
+// underlying data, just totalled by Firm instead of by contractor/vendor.
+function computeContractorBalanceByFirmId(){
+  const bills = getData("construction__contractorbills");
+  const payments = getData("construction__contractorpayments");
+  const workOrders = getData("construction__workorders");
+  const map = {};
+  const ensure = (fid)=>{ if(!map[fid]) map[fid] = {billed:0, paid:0}; return map[fid]; };
+  bills.forEach(b=>{ if(b.projectRef) ensure(b.projectRef).billed += Number(b.amount)||0; });
+  workOrders.forEach(w=>{ if(w.projectRef) ensure(w.projectRef).billed += Number(w.amount)||0; });
+  payments.forEach(p=>{
+    const bill = bills.find(b=>b.id===p.billRef);
+    if(bill && bill.projectRef) ensure(bill.projectRef).paid += Number(p.amount)||0;
+  });
+  return map;
+}
+function computeMaterialBalanceByFirmId(){
+  const pos = getData("procurement__po");
+  const payments = getData("procurement__materialpayments");
+  const map = {};
+  const ensure = (fid)=>{ if(!map[fid]) map[fid] = {billed:0, paid:0}; return map[fid]; };
+  pos.forEach(po=>{ if(po.projectRef) ensure(po.projectRef).billed += Number(po.totalAmount)||0; });
+  payments.forEach(p=>{
+    const po = pos.find(x=>x.id===p.poRef);
+    if(po && po.projectRef) ensure(po.projectRef).paid += Number(p.amount)||0;
+  });
+  return map;
+}
+
+// Auto-computed Profit & Loss, per firm — Income is Total Sale (Sold units +
+// Other Sale), Expense is every real cost bucket entered elsewhere
+// (Actual Cost Tracking, Contractor Bills/Work Orders, Purchase Orders).
+function computeProfitLossByFirm(){
+  const firms = getData("projects__master");
+  const actualCosts = getData("budget__actual");
+  const bills = getData("construction__contractorbills");
+  const workOrders = getData("construction__workorders");
+  const pos = getData("procurement__po");
+  const totalSaleMap = computeTotalSaleByFirmId();
+
+  return firms.map(firm=>{
+    const income = totalSaleMap[firm.id] || 0;
+    const budgetActual = actualCosts.filter(a=>a.projectRef===firm.id).reduce((s,a)=>s+(Number(a.actualAmount)||0),0);
+    const contractorCost = bills.filter(b=>b.projectRef===firm.id).reduce((s,b)=>s+(Number(b.amount)||0),0)
+      + workOrders.filter(w=>w.projectRef===firm.id).reduce((s,w)=>s+(Number(w.amount)||0),0);
+    const materialCost = pos.filter(p=>p.projectRef===firm.id).reduce((s,p)=>s+(Number(p.totalAmount)||0),0);
+    const expense = budgetActual + contractorCost + materialCost;
+    return {
+      name: firm.projectName || "(untitled)",
+      income, budgetActual, contractorCost, materialCost, expense,
+      netProfit: income - expense,
+    };
+  }).filter(r=>r.income>0 || r.expense>0);
+}
+
+// Auto-computed Balance Sheet, per firm — a simplified but genuinely
+// data-derived snapshot: Assets (cash collected + receivables still due +
+// unsold inventory value), Liabilities (outstanding loan + contractor/vendor
+// dues), and Equity (net capital + retained profit).
+function computeBalanceSheetByFirm(){
+  const firms = getData("projects__master");
+  const units = getData("projects__unit");
+  const receipts = getData("payments__receipts");
+  const bookings = getData("booking__form");
+  const capital = getData("accounting__capital");
+  const loans = getData("accounting__loan");
+  const loanRepayments = getData("accounting__loanrepayment");
+  const outstandingRows = computeOutstandingRows();
+  const contractorBalMap = computeContractorBalanceByFirmId();
+  const materialBalMap = computeMaterialBalanceByFirmId();
+  const pnlByFirm = computeProfitLossByFirm();
+
+  return firms.map(firm=>{
+    const firmUnits = units.filter(u=>u.projectRef===firm.id);
+    const firmUnitIds = new Set(firmUnits.map(u=>u.id));
+    const firmBookings = bookings.filter(b=>b.projectRef===firm.id || firmUnitIds.has(b.unitRef));
+    const firmBookingIds = new Set(firmBookings.map(b=>b.id));
+
+    const cashCollected = receipts.filter(r=>firmBookingIds.has(r.bookingRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
+    const receivables = outstandingRows.filter(r=>firmBookingIds.has(r.id)).reduce((s,r)=>s+Math.max(0,r.outstanding),0);
+    const unsoldInventory = firmUnits.filter(u=>u.status==="Available"||u.status==="Booked")
+      .reduce((s,u)=>s+(Number(u.totalConsideration)||0),0);
+    const assets = cashCollected + receivables + unsoldInventory;
+
+    const loanTaken = loans.filter(l=>l.projectRef===firm.id).reduce((s,l)=>s+(Number(l.loanAmount)||0),0);
+    const firmLoanIds = new Set(loans.filter(l=>l.projectRef===firm.id).map(l=>l.id));
+    const loanRepaid = loanRepayments.filter(r=>firmLoanIds.has(r.loanRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
+    const loanOutstanding = loanTaken - loanRepaid;
+    const contractorDue = (contractorBalMap[firm.id] ? (contractorBalMap[firm.id].billed - contractorBalMap[firm.id].paid) : 0);
+    const materialDue = (materialBalMap[firm.id] ? (materialBalMap[firm.id].billed - materialBalMap[firm.id].paid) : 0);
+    const liabilities = loanOutstanding + Math.max(0,contractorDue) + Math.max(0,materialDue);
+
+    const netCapital = capital.filter(c=>c.projectRef===firm.id).reduce((s,r)=>{
+      const amt = Number(r.capitalAmount)||0;
+      return s + (r.capitalType === "Withdrawal" ? -amt : amt);
+    }, 0);
+    const pnl = pnlByFirm.find(p=>p.name === firm.projectName);
+    const retainedProfit = pnl ? pnl.netProfit : 0;
+    const equity = netCapital + retainedProfit;
+
+    return {
+      name: firm.projectName || "(untitled)",
+      cashCollected, receivables, unsoldInventory, assets,
+      loanOutstanding, contractorDue: Math.max(0,contractorDue), materialDue: Math.max(0,materialDue), liabilities,
+      netCapital, retainedProfit, equity,
+    };
+  }).filter(r=>r.assets>0 || r.liabilities>0 || r.equity!==0);
 }
 
 function renderPaymentSummaryView(mod, sec, computeFn, entityLabel, hint, filename){
@@ -1969,14 +2113,14 @@ function computeProjectDashboardRows(){
   const bookings = getData("booking__form");
   const receipts = getData("payments__receipts");
   const actuals = getData("budget__actual");
-  const soldMap = computeSoldValueByFirmId();
+  const totalSaleMap = computeTotalSaleByFirmId();
 
   return firms.map(firm=>{
     const firmUnitIds = new Set(units.filter(u=>u.projectRef===firm.id).map(u=>u.id));
     const firmBookings = bookings.filter(b=>b.projectRef===firm.id || firmUnitIds.has(b.unitRef));
     const firmBookingIds = new Set(firmBookings.map(b=>b.id));
 
-    const totalSales = (soldMap[firm.id] && soldMap[firm.id].totalSoldValue) || 0;
+    const totalSales = totalSaleMap[firm.id] || 0;
     const totalCollected = receipts.filter(r=>firmBookingIds.has(r.bookingRef)).reduce((s,r)=>s+(Number(r.amount)||0),0);
     const totalExpenses = actuals.filter(a=>a.projectRef===firm.id).reduce((s,a)=>s+(Number(a.actualAmount)||0),0);
     const grossProfit = totalSales - totalExpenses;
@@ -1992,13 +2136,13 @@ function computeProjectDashboardRows(){
 function computeSalesBudgetRows(){
   const firms = getData("projects__master");
   const targets = getData("budget__salestarget");
-  const soldMap = computeSoldValueByFirmId();
+  const totalSaleMap = computeTotalSaleByFirmId();
 
   return firms.map(firm=>{
     const estimatedSales = targets
       .filter(t=>t.projectRef === firm.id)
       .reduce((s,t)=>s+(Number(t.estimatedSales)||0), 0);
-    const actualSales = (soldMap[firm.id] && soldMap[firm.id].totalSoldValue) || 0;
+    const actualSales = totalSaleMap[firm.id] || 0;
     return {
       name: firm.projectName || "(untitled)",
       estimatedSales, actualSales,
@@ -2040,22 +2184,24 @@ function renderComputedSection(mod, sec){
     html += `<div class="card">
       <div class="card-head"><div>
         <h3>Sale, Capital &amp; Loan Summary</h3>
-        <p class="hint">A combined, firm-wise view of every money-in source — Total Sale Amount (any manual Sale Amount entries PLUS the Total Consideration of every unit marked "Sold" in Unit Master), Capital Amount, and Loan Amount. Nothing to enter here for the Sold-unit portion; mark a unit "Sold" under Projects Management → Unit Master and it counts automatically.</p>
+        <p class="hint">A combined, firm-wise view of every money-in source — Total Sale (Sold units' Total Consideration PLUS any Other Sale Amount entries), Net Capital (Withdrawals are subtracted, not added), and Loan (Taken minus Repaid). Nothing to enter here; mark a unit "Sold" or add Capital/Loan entries and it all totals automatically.</p>
       </div></div>
       <div class="table-toolbar">
         <span class="table-count">${rows.length} firm${rows.length===1?"":"s"}</span>
         <button class="btn btn-outline-gold btn-sm" id="fundsummary-export" type="button" style="margin-left:auto;">Export CSV</button>
       </div>
       <div class="table-scroll"><table class="data-table">
-        <thead><tr><th>Firm</th><th>Total Sale Amount</th><th>Total Capital Amount</th><th>Total Loan Amount</th><th>Grand Total</th></tr></thead>
+        <thead><tr><th>Firm</th><th>Total Sale</th><th>Net Capital</th><th>Loan Taken</th><th>Loan Repaid</th><th>Loan Outstanding</th><th>Grand Total</th></tr></thead>
         <tbody>
           ${rows.length ? rows.map(r=>`<tr>
             <td>${esc(r.name)}</td>
             <td>${fmtMoney(r.totalSale)}</td>
             <td>${fmtMoney(r.totalCapital)}</td>
-            <td>${fmtMoney(r.totalLoan)}</td>
+            <td>${fmtMoney(r.loanTaken)}</td>
+            <td>${fmtMoney(r.loanRepaid)}</td>
+            <td>${fmtMoney(r.loanOutstanding)}</td>
             <td><strong>${fmtMoney(r.grandTotal)}</strong></td>
-          </tr>`).join("") : `<tr class="table-empty-row"><td colspan="5">No data yet. Add entries under Sale Amount, Capital Amount, or Loan Amount to see the combined summary here.</td></tr>`}
+          </tr>`).join("") : `<tr class="table-empty-row"><td colspan="7">No data yet. Add entries under Other Sale Amount, Capital Amount, or Loan Amount — or mark units "Sold" — to see the combined summary here.</td></tr>`}
         </tbody>
       </table></div>
     </div>`;
@@ -2066,8 +2212,82 @@ function renderComputedSection(mod, sec){
       expBtn.addEventListener("click", ()=>{
         if(!rows.length){ toast("No data to export yet","error"); return; }
         downloadCSV("sale_capital_loan_summary.csv",
-          ["Firm","Total Sale Amount","Total Capital Amount","Total Loan Amount","Grand Total"],
-          rows.map(r=>[r.name, r.totalSale, r.totalCapital, r.totalLoan, r.grandTotal]));
+          ["Firm","Total Sale","Net Capital","Loan Taken","Loan Repaid","Loan Outstanding","Grand Total"],
+          rows.map(r=>[r.name, r.totalSale, r.totalCapital, r.loanTaken, r.loanRepaid, r.loanOutstanding, r.grandTotal]));
+      });
+    }
+    return;
+  }
+
+  if(sec.computedType === "profitLoss"){
+    const rows = computeProfitLossByFirm();
+    const main = document.getElementById("mainContent");
+    let html = renderSubtabs(mod, sec.id);
+    html += `<div class="card">
+      <div class="card-head"><div>
+        <h3>Profit &amp; Loss</h3>
+        <p class="hint">Automatically calculated per firm — Income is Total Sale (Sold units + Other Sale). Expense combines Actual Cost Tracking, Contractor Bills &amp; Work Orders, and Purchase Orders. Nothing to enter here.</p>
+      </div></div>
+      <div class="table-toolbar">
+        <span class="table-count">${rows.length} firm${rows.length===1?"":"s"}</span>
+        <button class="btn btn-outline-gold btn-sm" id="pnl-export" type="button" style="margin-left:auto;">Export CSV</button>
+      </div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Firm</th><th>Income (Sale)</th><th>Expense</th><th>Net Profit / Loss</th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map(r=>`<tr>
+            <td>${esc(r.name)}</td>
+            <td>${fmtMoney(r.income)}</td>
+            <td>${fmtMoney(r.expense)}</td>
+            <td><span class="badge ${r.netProfit>=0?'badge-success':'badge-danger'}">${fmtMoney(r.netProfit)}</span></td>
+          </tr>`).join("") : `<tr class="table-empty-row"><td colspan="4">No data yet. Add Sales, Actual Costs, Contractor Bills, or Purchase Orders to see Profit &amp; Loss here.</td></tr>`}
+        </tbody>
+      </table></div>
+    </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+    const expBtn = document.getElementById("pnl-export");
+    if(expBtn){
+      expBtn.addEventListener("click", ()=>{
+        if(!rows.length){ toast("No data to export yet","error"); return; }
+        downloadCSV("profit_and_loss.csv", ["Firm","Income","Expense","Net Profit"], rows.map(r=>[r.name, r.income, r.expense, r.netProfit]));
+      });
+    }
+    return;
+  }
+
+  if(sec.computedType === "balanceSheet"){
+    const rows = computeBalanceSheetByFirm();
+    const main = document.getElementById("mainContent");
+    let html = renderSubtabs(mod, sec.id);
+    html += `<div class="card">
+      <div class="card-head"><div>
+        <h3>Balance Sheet</h3>
+        <p class="hint">Automatically calculated per firm from real entries — Assets = Cash Collected + Receivables Due + Unsold Inventory Value. Liabilities = Outstanding Loan + Contractor/Vendor Dues. Equity = Net Capital + Retained Profit. Nothing to enter here.</p>
+      </div></div>
+      <div class="table-toolbar">
+        <span class="table-count">${rows.length} firm${rows.length===1?"":"s"}</span>
+        <button class="btn btn-outline-gold btn-sm" id="bs-export" type="button" style="margin-left:auto;">Export CSV</button>
+      </div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Firm</th><th>Total Assets</th><th>Total Liabilities</th><th>Owner's Equity</th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map(r=>`<tr>
+            <td>${esc(r.name)}</td>
+            <td>${fmtMoney(r.assets)}</td>
+            <td>${fmtMoney(r.liabilities)}</td>
+            <td><strong>${fmtMoney(r.equity)}</strong></td>
+          </tr>`).join("") : `<tr class="table-empty-row"><td colspan="4">No data yet. Add Receipts, Loans, Capital, or Unit Sold status to see the Balance Sheet here.</td></tr>`}
+        </tbody>
+      </table></div>
+    </div>`;
+    main.innerHTML = html;
+    bindSubtabs(main);
+    const expBtn = document.getElementById("bs-export");
+    if(expBtn){
+      expBtn.addEventListener("click", ()=>{
+        if(!rows.length){ toast("No data to export yet","error"); return; }
+        downloadCSV("balance_sheet.csv", ["Firm","Total Assets","Total Liabilities","Owner's Equity"], rows.map(r=>[r.name, r.assets, r.liabilities, r.equity]));
       });
     }
     return;
@@ -2075,7 +2295,7 @@ function renderComputedSection(mod, sec){
 
   if(sec.computedType === "contractorPayments"){
     renderPaymentSummaryView(mod, sec, computeContractorPaymentRows, "Contractor",
-      "Automatically totals every Contractor Bill and every dated entry under Contractor Payments, by contractor — Total Billed, Total Paid (across all payment dates), and the remaining Balance.",
+      "Automatically totals every Contractor Bill, every Work Order amount, and every dated entry under Contractor Payments, by contractor — Total Billed (bills + work orders), Total Paid (across all payment dates), and the remaining Balance.",
       "contractor_payments.csv");
     return;
   }
@@ -2554,7 +2774,7 @@ const DASHBOARD_ROLE_WIDGETS = {
   "Project Manager": { kpis:["inventory","construction","leads"], sections:["inventoryByFirm","leadsChart","recentBookings","bookingSummary","siteSummary"] },
   "Sales Manager":   { kpis:["leads","revenue","inventory"], sections:["leadsChart","recentBookings","inventoryDonut","bookingSummary"] },
   "Sales Executive": { kpis:["leads","revenue"], sections:["leadsChart","recentBookings","bookingSummary"] },
-  "Accountant":      { kpis:["revenue","collections","pending"], sections:["recentReceipts","accountsSummary"] },
+  "Accountant":      { kpis:["revenue","collections","pending"], sections:["recentReceipts","accountsSummary","projectDashboard"] },
   "Site Engineer":   { kpis:["construction"], sections:["recentDPR","siteSummary"] },
   "Purchase Manager":{ kpis:[], sections:["recentPOs"] },
   "HR Manager":      { kpis:["employees"], sections:["recentAttendance"] },
@@ -2644,6 +2864,29 @@ function renderDashboard(){
     firmChartHtml = `<div class="card mt-20">
       <div class="card-head"><div><h3>Inventory by Firm / Project</h3><p class="hint">How many units are available vs. sold, broken down per firm</p></div></div>
       ${inventoryByFirm.length ? renderInventoryByFirm(inventoryByFirm) : emptyState("🏢","No project-wise inventory yet","Add units under Projects Management → Unit Master, linked to a Firm")}
+    </div>`;
+  }
+
+  let projectDashboardHtml = "";
+  if(showSection("projectDashboard")){
+    const pdRows = computeProjectDashboardRows();
+    projectDashboardHtml = `<div class="card mt-20">
+      <div class="card-head"><div>
+        <h3>Project Dashboard</h3>
+        <p class="hint">A firm-wise snapshot combining Sales, Collections, and Expenses — Total Sales is the sum of Total Consideration for every unit marked "Sold", Total Collected is the live sum of Receipts, and Total Expenses comes from Actual Cost Tracking. Also available under Budget &amp; Cost Estimate → Project Dashboard.</p>
+      </div></div>
+      ${pdRows.length ? pdRows.map(r=>`
+        <div class="section-block">
+          <h4 style="font-size:14px;margin-bottom:10px;">${esc(r.name)}</h4>
+          <div class="kpi-grid" style="margin-bottom:8px;">
+            ${kpiCard("💰","Total Sales (All Time)", fmtMoney(r.totalSales), "Sum of Sold units' consideration", "var(--success-bg)","var(--success)")}
+            ${kpiCard("🧾","Total Collected (All Time)", fmtMoney(r.totalCollected), "Sum of all receipts", "var(--info-bg)","var(--info)")}
+            ${kpiCard("🏗️","Total Expenses (All Time)", fmtMoney(r.totalExpenses), "Sum of actual cost entries", "var(--warning-bg)","var(--warning)")}
+            ${kpiCard("📈","Gross Profit", fmtMoney(r.grossProfit), "Total Sales − Total Expenses", r.grossProfit>=0?"var(--success-bg)":"var(--danger-bg)", r.grossProfit>=0?"var(--success)":"var(--danger)")}
+            ${kpiCard("💵","Net Cash Profit", fmtMoney(r.netCashProfit), "Total Collected − Total Expenses", r.netCashProfit>=0?"var(--success-bg)":"var(--danger-bg)", r.netCashProfit>=0?"var(--success)":"var(--danger)")}
+          </div>
+        </div>
+      `).join("<hr style='border:none;border-top:1px solid var(--border);margin:18px 0;'>") : emptyState("📊","No data yet","Mark units \"Sold\", add Receipts and Actual Cost entries to see the Project Dashboard here")}
     </div>`;
   }
 
@@ -2746,7 +2989,7 @@ function renderDashboard(){
 
   const roleNote = widgets ? `<p class="muted" style="font-size:11.5px;margin-bottom:14px;">Showing a dashboard customized for your role (${esc(role)}). Chairman/Owner, Director and Admin see the full dashboard.</p>` : "";
 
-  main.innerHTML = `${roleNote}<div class="kpi-grid">${kpiHtml}</div>${topGridHtml}${firmChartHtml}${deptSummaryHtml}${bottomGridHtml}`;
+  main.innerHTML = `${roleNote}<div class="kpi-grid">${kpiHtml}</div>${topGridHtml}${firmChartHtml}${projectDashboardHtml}${deptSummaryHtml}${bottomGridHtml}`;
 }
 
 function kpiCard(icon,label,value,foot,bg,fg){
