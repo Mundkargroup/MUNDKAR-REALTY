@@ -224,7 +224,11 @@ Note: the very first sign-in on a device still requires an internet connection (
 
 - **Desktop**: full sidebar + content layout
 - **Tablet**: sidebar collapses behind a menu button, content reflows to fewer columns
-- **Mobile**: off-canvas sidebar drawer, single-column forms and KPI grid, sticky top bar
+- **Mobile**: a proper app-style experience —
+  - A **bottom tab bar** (Home, Leads, Bookings, Payments, Menu) for one-tap access to the most-used sections, just like a native mobile app.
+  - Off-canvas sidebar drawer for everything else, opened via the "Menu" tab or the top-left menu icon.
+  - Single-column forms and KPI grid, larger touch-friendly buttons, and safe-area padding so nothing sits under a phone's notch or home-indicator bar.
+  - Works great both as a normal mobile browser tab and installed as an app (see Section 7b) — the bottom tab bar and sidebar both remain available either way.
 
 ## 9. Customizing further
 

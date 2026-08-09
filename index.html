@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Mundkar Realty | Real Estate ERP &amp; CRM</title>
 <meta name="description" content="Real Estate Developer ERP & CRM for Mundkar Realty" />
 <link rel="manifest" href="manifest.json" />
@@ -124,6 +124,26 @@
       <!-- rendered dynamically -->
     </main>
   </div>
+
+  <!-- MOBILE BOTTOM NAV — only visible on small screens -->
+  <nav class="mobile-tabbar" id="mobileTabbar">
+    <button class="mtab" data-mod="dashboard" data-sec="">
+      <span class="mtab-ic">◆</span><span class="mtab-lbl">Home</span>
+    </button>
+    <button class="mtab" data-mod="leads" data-sec="newlead">
+      <span class="mtab-ic">🎯</span><span class="mtab-lbl">Leads</span>
+    </button>
+    <button class="mtab" data-mod="booking" data-sec="form">
+      <span class="mtab-ic">📋</span><span class="mtab-lbl">Bookings</span>
+    </button>
+    <button class="mtab" data-mod="payments" data-sec="receipts">
+      <span class="mtab-ic">🧾</span><span class="mtab-lbl">Payments</span>
+    </button>
+    <button class="mtab" id="mtabMore">
+      <span class="mtab-ic">☰</span><span class="mtab-lbl">Menu</span>
+    </button>
+  </nav>
+
 </div>
 
 <div id="toastHost" class="toast-host"></div>

@@ -992,6 +992,9 @@ function highlightActiveNav(){
   document.querySelectorAll(".nav-group-btn.no-children").forEach(b=>{
     b.classList.toggle("active", currentRoute.moduleId === "dashboard");
   });
+  document.querySelectorAll(".mtab[data-mod]").forEach(b=>{
+    b.classList.toggle("active", b.dataset.mod === currentRoute.moduleId);
+  });
 }
 
 function closeMobileSidebar(){
@@ -3535,6 +3538,19 @@ async function init(){
     document.getElementById("sidebarOverlay").classList.add("show");
   });
   document.getElementById("sidebarClose").addEventListener("click", closeMobileSidebar);
+
+  document.querySelectorAll(".mtab[data-mod]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      navigateTo(btn.dataset.mod, btn.dataset.sec || null);
+    });
+  });
+  const mtabMore = document.getElementById("mtabMore");
+  if(mtabMore){
+    mtabMore.addEventListener("click", ()=>{
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("sidebarOverlay").classList.add("show");
+    });
+  }
   document.getElementById("sidebarOverlay").addEventListener("click", closeMobileSidebar);
 
   document.getElementById("navSearch").addEventListener("input", (e)=>{
